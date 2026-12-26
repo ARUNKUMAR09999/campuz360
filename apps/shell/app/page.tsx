@@ -3,6 +3,7 @@ import { MODULES } from '@campuz360/contracts';
 import { createClient, getUser, getUserPermissions, hasSupabaseEnv } from '@campuz360/auth/server';
 import { Badge, Button, Card, EmptyState } from '@campuz360/ui';
 import { ShellLayout } from '../components/ShellLayout';
+import { getPendingApprovalsCount } from '../lib/pending-approvals';
 import { getUnreadNotificationCount } from '../lib/unread-notifications';
 import { shellSignOut } from './actions';
 
@@ -11,16 +12,12 @@ export default async function HomePage() {
   const user = configured ? await getUser() : null;
   const permissions = user ? await getUserPermissions(user.id) : [];
   let unread = 0;
-  let pendingApprovals = 0;
+  let pendingApprovals: number | null = null;
 
   if (user) {
     const supabase = await createClient();
     unread = await getUnreadNotificationCount(supabase, user.id);
-    const { count: pending } = await supabase
-      .from('flow_requests')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'pending');
-    pendingApprovals = pending ?? 0;
+    pendingApprovals = await getPendingApprovalsCount(supabase, permissions);
   }
 
   const tiles = MODULES.filter((m) => !user || permissions.includes(m.permission));
@@ -61,11 +58,13 @@ export default async function HomePage() {
       </section>
 
       {user ? (
-        <div className="mb-8 grid gap-4 sm:grid-cols-2">
-          <Card accent="#0095c7">
-            <p className="text-sm text-mut">Pending approvals</p>
-            <b className="text-3xl">{pendingApprovals}</b>
-          </Card>
+        <div className={pendingApprovals !== null ? 'mb-8 grid gap-4 sm:grid-cols-2' : 'mb-8 grid gap-4'}>
+          {pendingApprovals !== null ? (
+            <Card accent="#0095c7">
+              <p className="text-sm text-mut">Pending approvals</p>
+              <b className="text-3xl">{pendingApprovals}</b>
+            </Card>
+          ) : null}
           <Card accent="#33c2f1">
             <p className="text-sm text-mut">Unread notifications</p>
             <b className="text-3xl">{unread}</b>
