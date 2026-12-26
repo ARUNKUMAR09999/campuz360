@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { profileUpdateSchema } from '@campuz360/contracts';
-import { NEXUS_LOGIN_PATH, shellUrl } from '@campuz360/auth';
+import { shellUrl } from '@campuz360/auth';
 import { createClient, getUser } from '@campuz360/auth/server';
 import {
   buildLoginFeedbackUrl,
@@ -60,7 +60,7 @@ export async function resetPasswordAction(formData: FormData): Promise<void> {
   try {
     const supabase = await createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(check.email, {
-      redirectTo: shellUrl(NEXUS_LOGIN_PATH),
+      redirectTo: shellUrl('/nexus/reset'),
     });
     authError = error;
   } catch (err) {
