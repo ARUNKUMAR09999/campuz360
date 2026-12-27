@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
-import { Badge, Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
+import { Badge, Button, Card, FormModal, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { closeTicketAction, reportMaintenanceAction } from '../actions';
 import { RESIDENCE_NAV } from '../../lib/nav';
 
@@ -14,18 +14,21 @@ export default async function MaintenancePage() {
     .from('residence_maintenance')
     .select('*')
     .order('created_at', { ascending: false });
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" currentPath="/residence/maintenance" nav={RESIDENCE_NAV}>
+    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" currentPath="/residence/maintenance" nav={RESIDENCE_NAV} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Maintenance</h1>
-      <Card className="mb-6">
-        <form action={reportMaintenanceAction} className="space-y-3">
-          <div className="space-y-1"><Label>Title</Label><Input name="title" required /></div>
-          <div className="space-y-1"><Label>Location</Label><Input name="location" required placeholder="Room 101" /></div>
-          <div className="space-y-1"><Label>Description</Label><Input name="description" required /></div>
-          <Button type="submit">Report issue</Button>
-        </form>
-      </Card>
+      <FormModal label="Report issue">
+        <Card>
+          <form action={reportMaintenanceAction} className="space-y-3">
+            <div className="space-y-1"><Label>Title</Label><Input name="title" required /></div>
+            <div className="space-y-1"><Label>Location</Label><Input name="location" required placeholder="Room 101" /></div>
+            <div className="space-y-1"><Label>Description</Label><Input name="description" required /></div>
+            <Button type="submit">Report issue</Button>
+          </form>
+        </Card>
+      </FormModal>
       <div className="space-y-3">
         {(tickets ?? []).filter((t) => isStaff || t.resident_id === user.id).map((t) => (
           <Card key={t.id}>

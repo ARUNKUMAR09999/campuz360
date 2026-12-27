@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import { nexusNav } from '../../../lib/nav';
-import { Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
+import { Button, Card, FormModal, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { createOrgAction } from './actions';
 import { AutoDismissBanner } from './auto-dismiss-banner';
 import { getOrgErrorMessage, getOrgSuccessMessage } from './org-schemas';
@@ -47,6 +47,7 @@ export default async function OrgsPage({ searchParams }: OrgsPageProps) {
       homeHref="/nexus"
       currentPath="/nexus/admin/orgs"
       nav={nexusNav(permissions)}
+      permissions={permissions}
     >
       <div className="mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Organizational units</h1>
@@ -89,48 +90,50 @@ export default async function OrgsPage({ searchParams }: OrgsPageProps) {
         </Card>
       </div>
 
-      <Card className="mb-6 p-4 sm:p-5" accent="#00b3ee">
-        <h2 className="text-base font-bold text-ink">Create unit</h2>
-        <p className="mt-0.5 text-mut">Add a root unit or nest it under an existing parent.</p>
-        <form
-          action={createOrgAction}
-          className="mt-4 grid gap-3 sm:grid-cols-[1fr_280px_auto] sm:items-end"
-        >
-          <div className="space-y-1.5">
-            <Label htmlFor="org-name" className="block">
-              Unit name
-            </Label>
-            <Input
-              id="org-name"
-              name="name"
-              placeholder="e.g. School of Engineering"
-              minLength={2}
-              maxLength={120}
-              className="focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="org-parent" className="block">
-              Parent unit (optional)
-            </Label>
-            <select
-              id="org-parent"
-              name="parentId"
-              defaultValue=""
-              className="flex h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">None (root unit)</option>
-              {flatTree.map(({ org, depth }) => (
-                <option key={org.id} value={org.id}>
-                  {depth === 0 ? org.name : `${'\u00A0\u00A0\u00A0'.repeat(depth)}↳ ${org.name}`}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Button type="submit">Add unit</Button>
-        </form>
-      </Card>
+      <FormModal label="Create unit">
+        <Card className="p-4 sm:p-5" accent="#00b3ee">
+          <h2 className="text-base font-bold text-ink">Create unit</h2>
+          <p className="mt-0.5 text-mut">Add a root unit or nest it under an existing parent.</p>
+          <form
+            action={createOrgAction}
+            className="mt-4 grid gap-3 sm:grid-cols-[1fr_280px_auto] sm:items-end"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="org-name" className="block">
+                Unit name
+              </Label>
+              <Input
+                id="org-name"
+                name="name"
+                placeholder="e.g. School of Engineering"
+                minLength={2}
+                maxLength={120}
+                className="focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="org-parent" className="block">
+                Parent unit (optional)
+              </Label>
+              <select
+                id="org-parent"
+                name="parentId"
+                defaultValue=""
+                className="flex h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="">None (root unit)</option>
+                {flatTree.map(({ org, depth }) => (
+                  <option key={org.id} value={org.id}>
+                    {depth === 0 ? org.name : `${'\u00A0\u00A0\u00A0'.repeat(depth)}↳ ${org.name}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit">Add unit</Button>
+          </form>
+        </Card>
+      </FormModal>
 
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-ink">Hierarchy</h2>

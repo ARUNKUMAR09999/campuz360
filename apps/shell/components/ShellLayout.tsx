@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { readSidebarCollapsed, writeSidebarCollapsed } from '../lib/shell-sidebar';
+import { useCampusSidebarCollapsed } from '@campuz360/ui';
 import type { ShellNotification } from '../lib/unread-notifications';
 import { ShellFooter } from './ShellFooter';
 import { ShellHeader } from './ShellHeader';
@@ -28,11 +28,7 @@ export function ShellLayout({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    setCollapsed(readSidebarCollapsed(window.localStorage));
-  }, []);
+  const { collapsed, toggleCollapsed } = useCampusSidebarCollapsed();
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
@@ -57,14 +53,6 @@ export function ShellLayout({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
-
-  const toggleCollapsed = () => {
-    setCollapsed((value) => {
-      const next = !value;
-      writeSidebarCollapsed(window.localStorage, next);
-      return next;
-    });
-  };
 
   return (
     <div className="min-h-screen bg-bg">

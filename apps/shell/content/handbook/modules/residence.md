@@ -21,8 +21,8 @@ Campuz360 is a Shell-hosted vertical MFE platform on shared Supabase. **Residenc
 
 | Path | Purpose |
 | --- | --- |
-| `/residence` | Resident view (my room, room-change) + admin building/room/allocation tools |
-| `/residence/maintenance` | Report issues; staff close/update tickets |
+| `/residence` | Housing landing with campus sidebar, module hero, and my room. Room-change, add building, announce, and room management forms open from their buttons |
+| `/residence/maintenance` | Ticket list; **Report issue** opens the report form; staff close/update tickets |
 
 ## Data model (`residence_*`)
 

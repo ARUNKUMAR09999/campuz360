@@ -34,6 +34,7 @@ export const ShellSidebar = ({
 
   return (
     <aside
+      data-campus-sidebar=""
       className={cn(
         'fixed inset-y-0 left-0 z-40 flex flex-col border-r border-white/10 bg-ink text-white transition-[width,transform] md:static md:h-screen md:translate-x-0',
         open ? 'translate-x-0' : '-translate-x-full',
@@ -41,15 +42,19 @@ export const ShellSidebar = ({
       )}
       inert={inertWhenClosed ? true : undefined}
     >
-      <div className={cn('flex items-center gap-2 px-3 py-5', railCollapsed && 'justify-center px-2')}>
+      <div
+        data-campus-sidebar-brand-row=""
+        className={cn('flex items-center gap-2 px-3 py-5', railCollapsed && 'justify-center px-2')}
+      >
         <Link
           href="/"
           className={cn('flex min-w-0 items-center gap-3', railCollapsed && 'justify-center')}
+          data-campus-sidebar-brand=""
           onClick={onNavigate}
           title={railCollapsed ? 'Campuz360' : undefined}
         >
           <Logo size={32} />
-          <span className={railCollapsed ? 'sr-only' : undefined}>
+          <span className={railCollapsed ? 'sr-only' : undefined} data-campus-sidebar-label="">
             <span className="block text-base font-extrabold tracking-tight text-white">Campuz360</span>
             <span className="block text-[11px] font-medium tracking-wide text-white/55">
               Campus platform
@@ -64,6 +69,7 @@ export const ShellSidebar = ({
               'mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
               railCollapsed && 'sr-only',
             )}
+            data-campus-sidebar-label=""
           >
             Platform
           </p>
@@ -92,6 +98,7 @@ export const ShellSidebar = ({
               'mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
               railCollapsed && 'sr-only',
             )}
+            data-campus-sidebar-label=""
           >
             Modules
           </p>
@@ -118,13 +125,14 @@ export const ShellSidebar = ({
             'mb-3 hidden h-10 w-full items-center rounded-xl text-sm font-semibold text-white/80 hover:bg-white/8 hover:text-white md:flex',
             railCollapsed ? 'justify-center' : 'gap-2 px-2.5',
           )}
+          data-campus-sidebar-toggle=""
           onClick={onToggleCollapsed}
           aria-expanded={!railCollapsed}
           aria-controls="shell-sidebar"
           aria-label={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           <ShellNavIcon name={railCollapsed ? 'expand' : 'collapse'} />
-          <span className={railCollapsed ? 'sr-only' : undefined}>
+          <span className={railCollapsed ? 'sr-only' : undefined} data-campus-sidebar-label="">
             {railCollapsed ? 'Expand' : 'Collapse'}
           </span>
         </button>

@@ -22,7 +22,7 @@ Campuz360 is a Shell-composed set of Next.js MFEs on shared Supabase. **Connect*
 
 | Path | Purpose |
 | --- | --- |
-| `/connect` | Announcements; publishers create posts with audience |
+| `/connect` | Announcements landing with campus sidebar and module hero; publishers open the create form from **Publish announcement** |
 | `/connect/notifications` | Personal inbox |
 | `/connect/settings` | Preference toggles (workflow / announcements / events) |
 

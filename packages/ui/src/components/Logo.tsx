@@ -1,5 +1,12 @@
 export const Logo = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    aria-hidden
+    className="shrink-0"
+    style={{ width: size, height: size, minWidth: size, minHeight: size }}
+  >
     <path
       d="M46 12A24 24 0 1 0 46 52"
       fill="none"

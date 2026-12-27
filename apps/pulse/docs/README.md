@@ -59,7 +59,7 @@ Shell global search includes `pulse_events` for users with `pulse.access`.
 > - Manage registrations / attendance on the detail page
 > - Prefer Connect notifications for reminders
 
-`ModuleChrome` accent is `#0369a1`. Auth gate redirects to Nexus via `shellUrl`.
+`ModuleChrome` accent is `#0369a1` and includes the Shell campus sidebar. The events landing uses a module hero above search and registration. **Create event** opens the organizer form. Auth gate redirects to Nexus via `shellUrl`.
 
 ## Local development
 

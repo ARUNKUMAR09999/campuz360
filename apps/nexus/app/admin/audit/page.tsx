@@ -36,7 +36,7 @@ export default async function AuditPage() {
   const formattedEvents = events.map((event) => formatAuditEvent(event, profileMap));
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/audit" nav={nexusNav(permissions)}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/audit" nav={nexusNav(permissions)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Access audit</h1>
       {!formattedEvents.length ? (
         <EmptyState title="No audit events yet" description="Role grants and suspensions will appear here." />

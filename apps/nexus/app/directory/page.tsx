@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
-import { Badge, Button, Card, EmptyState, Input, ModuleChrome } from '@campuz360/ui';
+import { Badge, Button, Card, EmptyState, FormModal, Input, ModuleChrome } from '@campuz360/ui';
 import { assignRoleAction, suspendUserAction } from '../actions';
 import { unsuspendUserAction } from './actions';
 import {
@@ -62,7 +62,7 @@ export default async function DirectoryPage({
   const roles = isAdmin ? (await supabase.from('roles').select('id, key, name')).data ?? [] : [];
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/directory" nav={nexusNav(permissions)}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/directory" nav={nexusNav(permissions)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">User directory</h1>
       <DirectorySearch initialQuery={query} isAdmin={isAdmin} />
       {error ? (
@@ -96,16 +96,18 @@ export default async function DirectoryPage({
                   </div>
                   {isAdmin ? (
                     <div className="flex flex-wrap gap-2">
-                      <form action={assignRoleAction} className="flex gap-2">
-                        <input type="hidden" name="userId" value={p.id} />
-                        <select name="roleId" className="rounded-xl border border-line px-2 text-sm">
-                          {roles.map((r) => (
-                            <option key={r.id} value={r.id}>{r.name}</option>
-                          ))}
-                        </select>
-                        <Input name="moduleScope" placeholder="module scope (optional)" className="w-40" />
-                        <Button type="submit" size="sm">Grant role</Button>
-                      </form>
+                      <FormModal label="Grant role" className="group">
+                        <form action={assignRoleAction} className="flex flex-wrap gap-2">
+                          <input type="hidden" name="userId" value={p.id} />
+                          <select name="roleId" className="rounded-xl border border-line px-2 text-sm">
+                            {roles.map((r) => (
+                              <option key={r.id} value={r.id}>{r.name}</option>
+                            ))}
+                          </select>
+                          <Input name="moduleScope" placeholder="module scope (optional)" className="w-40" />
+                          <Button type="submit" size="sm">Grant role</Button>
+                        </form>
+                      </FormModal>
                       {p.is_active ? (
                         <form action={suspendUserAction}>
                           <input type="hidden" name="userId" value={p.id} />

@@ -12,7 +12,7 @@ export default async function RolesPage() {
   const { data: roles } = await supabase.from('roles').select('id, key, name, description, role_permissions(permissions(key))');
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/roles" nav={nexusNav(permissions)}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/roles" nav={nexusNav(permissions)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Roles & permissions</h1>
       <div className="grid gap-4 md:grid-cols-2">
         {(roles ?? []).map((role: any) => (

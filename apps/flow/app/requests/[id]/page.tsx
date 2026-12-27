@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import { flowNav } from '../../../lib/nav';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Card, ModuleChrome } from '@campuz360/ui';
@@ -16,9 +16,10 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
     .select('*, profiles:actor_id(display_name)')
     .eq('request_id', id)
     .order('created_at');
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow" nav={flowNav(canApprove)}>
+    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow" nav={flowNav(canApprove)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Request history</h1>
       <Card className="mb-4">
         <p className="font-bold">{req?.date_from} → {req?.date_to}</p>

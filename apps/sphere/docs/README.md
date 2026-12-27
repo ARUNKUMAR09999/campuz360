@@ -58,7 +58,7 @@ Shell global search queries `sphere_communities` when the user has `sphere.acces
 > - Remove content / act on reports
 > - Prefer notifying users via Connect when actions matter
 
-Wrap pages with `ModuleChrome` (accent `#0ea5a4`). Unauthenticated users redirect to Nexus login.
+Wrap pages with `ModuleChrome` (accent `#0ea5a4`) and the Shell campus sidebar. The communities landing uses a module hero above search and the community grid. **Create community** and **New post** open those forms. Unauthenticated users redirect to Nexus login.
 
 ## Local development
 

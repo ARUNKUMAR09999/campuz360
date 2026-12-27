@@ -26,6 +26,13 @@ export const ShellSidebarNavLink = ({
     collapsed ? 'justify-center px-0 py-1.5' : 'gap-3 px-2.5 py-1.5',
     active ? 'bg-white/12 text-white' : 'text-white/80 hover:bg-white/8 hover:text-white',
   );
+  const linkProps = {
+    className,
+    title: collapsed ? label : undefined,
+    'aria-current': active ? ('page' as const) : undefined,
+    'data-campus-sidebar-link': '',
+    onClick: onNavigate,
+  };
 
   const content = (
     <>
@@ -40,32 +47,22 @@ export const ShellSidebarNavLink = ({
       >
         {icon}
       </span>
-      <span className={collapsed ? 'sr-only' : 'truncate'}>{label}</span>
+      <span className={collapsed ? 'sr-only' : 'truncate'} data-campus-sidebar-label="">
+        {label}
+      </span>
     </>
   );
 
   if (external) {
     return (
-      <a
-        className={className}
-        href={href}
-        title={collapsed ? label : undefined}
-        aria-current={active ? 'page' : undefined}
-        onClick={onNavigate}
-      >
+      <a href={href} {...linkProps}>
         {content}
       </a>
     );
   }
 
   return (
-    <Link
-      className={className}
-      href={href}
-      title={collapsed ? label : undefined}
-      aria-current={active ? 'page' : undefined}
-      onClick={onNavigate}
-    >
+    <Link href={href} {...linkProps}>
       {content}
     </Link>
   );

@@ -30,6 +30,7 @@ vi.mock('@campuz360/ui', () => ({
   Button: ({ children }: { children?: ReactNode }) => children ?? null,
   Card: ({ children }: { children?: ReactNode }) => children ?? null,
   EmptyState: ({ title }: { title?: string }) => title ?? null,
+  FormModal: ({ children }: { children?: ReactNode }) => children ?? null,
   Input: () => null,
   Label: ({ children }: { children?: ReactNode }) => children ?? null,
   ModuleChrome: ({ nav, children }: { nav?: unknown; children?: ReactNode }) =>

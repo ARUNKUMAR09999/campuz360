@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, EmptyState, Input, ModuleChrome } from '@campuz360/ui';
 import { decideRequestAction } from '../actions';
@@ -16,9 +16,10 @@ export default async function TasksPage() {
     .select('*, profiles:requester_id(display_name)')
     .in('status', ['pending', 'advisor_approved'])
     .order('created_at', { ascending: true });
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow/tasks" nav={flowNav(canApprove)}>
+    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow/tasks" nav={flowNav(canApprove)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Pending approvals</h1>
       {!tasks?.length ? <EmptyState title="No pending tasks" /> : (
         <div className="space-y-3">

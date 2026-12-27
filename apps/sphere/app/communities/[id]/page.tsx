@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
-import { Button, Card, Input, ModuleChrome } from '@campuz360/ui';
+import { Button, Card, FormModal, Input, ModuleChrome } from '@campuz360/ui';
 import { commentAction, createPostAction, decideJoinAction, deletePostAction, reportPostAction } from '../../actions';
 import { SPHERE_NAV } from '../../../lib/nav';
 
@@ -13,9 +13,10 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
   const { data: community } = await supabase.from('sphere_communities').select('*').eq('id', id).single();
   const { data: posts } = await supabase.from('sphere_posts').select('*, sphere_comments(*), profiles:author_id(display_name)').eq('community_id', id).order('created_at', { ascending: false });
   const { data: pending } = await supabase.from('sphere_memberships').select('*, profiles:user_id(display_name)').eq('community_id', id).eq('status', 'pending');
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere" currentPath="/sphere" nav={SPHERE_NAV}>
+    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere" currentPath="/sphere" nav={SPHERE_NAV} permissions={permissions}>
       <h1 className="mb-2 text-3xl font-extrabold">{community?.name}</h1>
       <p className="mb-6 text-mut">{community?.description}</p>
       {(pending ?? []).length ? (
@@ -31,14 +32,16 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
           ))}
         </Card>
       ) : null}
-      <Card className="mb-6">
-        <form action={createPostAction} className="space-y-2">
-          <input type="hidden" name="communityId" value={id} />
-          <Input name="title" placeholder="Post title" required />
-          <Input name="body" placeholder="Share an update" required />
-          <Button type="submit">New post</Button>
-        </form>
-      </Card>
+      <FormModal label="New post">
+        <Card>
+          <form action={createPostAction} className="space-y-2">
+            <input type="hidden" name="communityId" value={id} />
+            <Input name="title" placeholder="Post title" required />
+            <Input name="body" placeholder="Share an update" required />
+            <Button type="submit">Publish post</Button>
+          </form>
+        </Card>
+      </FormModal>
       <div className="space-y-4">
         {(posts ?? []).map((p: any) => (
           <Card key={p.id}>

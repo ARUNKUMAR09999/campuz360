@@ -6,4 +6,8 @@ export { Input, type InputProps } from './components/Input';
 export { Label } from './components/Label';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { Logo } from './components/Logo';
+export { FormModal } from './components/FormModal';
 export { ModuleChrome, type ModuleChromeProps } from './components/ModuleChrome';
+export { CampusSidebar } from './components/CampusSidebar';
+export { CampusSidebarBootstrap } from './components/CampusSidebarBootstrap';
+export { useCampusSidebarCollapsed } from './lib/useCampusSidebarCollapsed';

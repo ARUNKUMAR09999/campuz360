@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, EmptyState, ModuleChrome } from '@campuz360/ui';
 import { deleteNotificationAction, markReadAction } from '../actions';
@@ -14,9 +14,10 @@ export default async function InboxPage() {
     .select('*')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/notifications" nav={CONNECT_NAV}>
+    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/notifications" nav={CONNECT_NAV} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Notifications</h1>
       {!items?.length ? <EmptyState title="Inbox zero" description="You are all caught up." /> : (
         <div className="space-y-3">

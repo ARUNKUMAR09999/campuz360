@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
-import { Button, Card, ModuleChrome } from '@campuz360/ui';
+import { Button, Card, FormModal, ModuleChrome } from '@campuz360/ui';
 import { savePrefsAction } from '../actions';
 import { CONNECT_NAV } from '../../lib/nav';
 
@@ -19,21 +19,34 @@ export default async function SettingsPage() {
     ['inapp_announcements', 'In-app · Announcements', prefs?.inapp_announcements ?? true],
     ['inapp_events', 'In-app · Events', prefs?.inapp_events ?? true],
   ] as const;
+  const permissions = await getUserPermissions(user.id);
 
   return (
-    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/settings" nav={CONNECT_NAV}>
+    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/settings" nav={CONNECT_NAV} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">Notification preferences</h1>
-      <Card>
-        <form action={savePrefsAction} className="space-y-3">
+      <Card className="mb-4">
+        <ul className="space-y-2">
           {fields.map(([name, label, checked]) => (
-            <label key={name} className="flex items-center gap-3 text-sm font-semibold">
-              <input type="checkbox" name={name} defaultChecked={Boolean(checked)} />
-              {label}
-            </label>
+            <li key={name} className="flex items-center justify-between gap-3 text-sm">
+              <span className="font-semibold">{label}</span>
+              <span className="text-mut">{checked ? 'On' : 'Off'}</span>
+            </li>
           ))}
-          <Button type="submit">Save preferences</Button>
-        </form>
+        </ul>
       </Card>
+      <FormModal label="Edit preferences">
+        <Card>
+          <form action={savePrefsAction} className="space-y-3">
+            {fields.map(([name, label, checked]) => (
+              <label key={name} className="flex items-center gap-3 text-sm font-semibold">
+                <input type="checkbox" name={name} defaultChecked={Boolean(checked)} />
+                {label}
+              </label>
+            ))}
+            <Button type="submit">Save preferences</Button>
+          </form>
+        </Card>
+      </FormModal>
     </ModuleChrome>
   );
 }

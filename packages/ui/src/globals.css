@@ -33,3 +33,43 @@
     @apply text-blue;
   }
 }
+
+/* Keep the saved rail width on first paint, before React reads localStorage. */
+html:not([data-campus-sidebar-ready]) aside[data-campus-sidebar] {
+  transition: none !important;
+}
+
+@media (min-width: 768px) {
+  html[data-campus-sidebar='collapsed'] aside[data-campus-sidebar] {
+    width: 4.75rem !important;
+  }
+
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-label] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-brand-row],
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-brand],
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-link],
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-toggle] {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-brand],
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-link],
+  html[data-campus-sidebar='collapsed'] [data-campus-sidebar-toggle] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}

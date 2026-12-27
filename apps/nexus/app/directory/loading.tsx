@@ -1,7 +1,11 @@
 import { Card, ModuleChrome } from '@campuz360/ui';
+import { getUser, getUserPermissions } from '@campuz360/auth/server';
 import { NEXUS_BASE_NAV } from '../../lib/nav';
 
-export default function DirectoryLoading() {
+export default async function DirectoryLoading() {
+  const user = await getUser();
+  const permissions = user ? await getUserPermissions(user.id) : [];
+
   return (
     <ModuleChrome
       title="Nexus"
@@ -10,6 +14,7 @@ export default function DirectoryLoading() {
       homeHref="/nexus"
       currentPath="/nexus/directory"
       nav={NEXUS_BASE_NAV}
+      permissions={permissions}
     >
       <div aria-busy="true" aria-label="Loading user directory">
         <div className="mb-4 h-9 w-56 animate-pulse rounded-xl bg-line/60" />

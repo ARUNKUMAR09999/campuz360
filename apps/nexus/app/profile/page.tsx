@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
-import { Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
+import { Button, Card, FormModal, Input, Label, ModuleChrome } from '@campuz360/ui';
 import {
   AVATAR_BUCKET,
   AVATAR_SIGNED_URL_TTL_SECONDS,
@@ -43,7 +43,7 @@ export default async function ProfilePage({
   const initials = getInitials(profile?.display_name, profile?.email ?? user.email);
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/profile" nav={nexusNav(permissions)}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/profile" nav={nexusNav(permissions)} permissions={permissions}>
       <h1 className="mb-4 text-3xl font-extrabold">My profile</h1>
       <div className="grid max-w-2xl gap-6">
         <Card accent="#00b3ee">
@@ -75,23 +75,29 @@ export default async function ProfilePage({
                   {avatarErrorMessage}
                 </p>
               ) : null}
-              <AvatarUploadForm />
+              <FormModal label="Change photo" className="group">
+                <AvatarUploadForm />
+              </FormModal>
             </div>
           </div>
         </Card>
         <Card>
-          <form action={updateProfileAction} className="max-w-md space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="displayName">Display name</Label>
-              <Input id="displayName" name="displayName" defaultValue={profile?.display_name ?? ''} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" name="phone" defaultValue={profile?.phone ?? ''} />
-            </div>
-            <p className="text-sm text-mut">Email: {profile?.email ?? user.email}</p>
-            <Button type="submit">Save profile</Button>
-          </form>
+          <p className="font-bold">{profile?.display_name || 'No display name'}</p>
+          <p className="mt-1 text-sm text-mut">Phone: {profile?.phone || 'Not set'}</p>
+          <p className="mt-1 text-sm text-mut">Email: {profile?.email ?? user.email}</p>
+          <FormModal label="Edit profile" className="group mt-4">
+            <form action={updateProfileAction} className="max-w-md space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="displayName">Display name</Label>
+                <Input id="displayName" name="displayName" defaultValue={profile?.display_name ?? ''} required />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" name="phone" defaultValue={profile?.phone ?? ''} />
+              </div>
+              <Button type="submit">Save profile</Button>
+            </form>
+          </FormModal>
         </Card>
       </div>
     </ModuleChrome>
