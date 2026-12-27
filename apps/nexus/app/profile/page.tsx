@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
 import { Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import {
   AVATAR_BUCKET,
@@ -9,6 +9,7 @@ import {
 } from '../../lib/avatar';
 import { updateProfileAction } from '../actions';
 import { AvatarUploadForm } from './AvatarUploadForm';
+import { nexusNav } from '../../lib/nav';
 
 export default async function ProfilePage({
   searchParams,
@@ -18,6 +19,7 @@ export default async function ProfilePage({
   const user = await getUser();
   if (!user) redirect('/login');
 
+  const permissions = await getUserPermissions(user.id);
   const { avatar, avatarError } = await searchParams;
   const supabase = await createClient();
   const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
@@ -41,7 +43,7 @@ export default async function ProfilePage({
   const initials = getInitials(profile?.display_name, profile?.email ?? user.email);
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" nav={[{ href: '/nexus', label: 'Dashboard' }]}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/profile" nav={nexusNav(permissions)}>
       <h1 className="mb-4 text-3xl font-extrabold">My profile</h1>
       <div className="grid max-w-2xl gap-6">
         <Card accent="#00b3ee">

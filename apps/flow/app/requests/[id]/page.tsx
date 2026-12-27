@@ -1,11 +1,13 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { flowNav } from '../../../lib/nav';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Card, ModuleChrome } from '@campuz360/ui';
 
 export default async function RequestDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await getUser();
   if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
+  const canApprove = await userHasPermission(user.id, 'flow.leave.approve') || await userHasPermission(user.id, 'flow.admin');
   const { id } = await params;
   const supabase = await createClient();
   const { data: req } = await supabase.from('flow_requests').select('*').eq('id', id).single();
@@ -16,7 +18,7 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
     .order('created_at');
 
   return (
-    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" nav={[{ href: '/flow', label: 'Back' }]}>
+    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow" nav={flowNav(canApprove)}>
       <h1 className="mb-4 text-3xl font-extrabold">Request history</h1>
       <Card className="mb-4">
         <p className="font-bold">{req?.date_from} → {req?.date_to}</p>

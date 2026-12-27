@@ -3,6 +3,7 @@ import { createClient, getUser } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, EmptyState, ModuleChrome } from '@campuz360/ui';
 import { deleteNotificationAction, markReadAction } from '../actions';
+import { CONNECT_NAV } from '../../lib/nav';
 
 export default async function InboxPage() {
   const user = await getUser();
@@ -15,7 +16,7 @@ export default async function InboxPage() {
     .order('created_at', { ascending: false });
 
   return (
-    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" nav={[{ href: '/connect', label: 'Announcements' }]}>
+    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/notifications" nav={CONNECT_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Notifications</h1>
       {!items?.length ? <EmptyState title="Inbox zero" description="You are all caught up." /> : (
         <div className="space-y-3">

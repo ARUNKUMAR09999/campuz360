@@ -120,7 +120,10 @@ describe('Nexus authentication and admin authorization guards', () => {
     expect(hrefs).not.toContain('/nexus/admin/roles');
     expect(hrefs).not.toContain('/nexus/admin/orgs');
     expect(hrefs).not.toContain('/nexus/admin/audit');
-    for (const mod of MODULES) expect(hrefs).not.toContain(mod.path);
+    for (const mod of MODULES) {
+      if (mod.path === '/nexus') continue;
+      expect(hrefs).not.toContain(mod.path);
+    }
   });
 
   it('shows admin nav and allows nexus.admin users to render roles, orgs, and audit pages', async () => {

@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, EmptyState, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { submitLeaveAction } from './actions';
+import { flowNav } from '../lib/nav';
 
 export default async function FlowHome({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const user = await getUser();
   if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
+  const canApprove = await userHasPermission(user.id, 'flow.leave.approve') || await userHasPermission(user.id, 'flow.admin');
   const { status } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from('flow_requests').select('*').eq('requester_id', user.id).order('created_at', { ascending: false });
@@ -15,10 +17,7 @@ export default async function FlowHome({ searchParams }: { searchParams: Promise
   const { data: requests } = await q;
 
   return (
-    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" nav={[
-      { href: '/flow', label: 'My requests' },
-      { href: '/flow/tasks', label: 'My tasks' },
-    ]}>
+    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow" nav={flowNav(canApprove)}>
       <h1 className="mb-4 text-3xl font-extrabold">Leave requests</h1>
       <Card className="mb-8" accent="#0095c7">
         <h2 className="mb-3 font-bold">Submit leave request</h2>

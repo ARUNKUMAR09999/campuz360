@@ -3,6 +3,7 @@ import { createClient, getUser } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Button, Card, ModuleChrome } from '@campuz360/ui';
 import { savePrefsAction } from '../actions';
+import { CONNECT_NAV } from '../../lib/nav';
 
 export default async function SettingsPage() {
   const user = await getUser();
@@ -20,7 +21,7 @@ export default async function SettingsPage() {
   ] as const;
 
   return (
-    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" nav={[{ href: '/connect/notifications', label: 'Inbox' }]}>
+    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect/settings" nav={CONNECT_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Notification preferences</h1>
       <Card>
         <form action={savePrefsAction} className="space-y-3">

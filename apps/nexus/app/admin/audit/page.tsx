@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
+import { nexusNav } from '../../../lib/nav';
 import { Badge, Card, EmptyState, ModuleChrome } from '@campuz360/ui';
 import {
   buildProfileMap,
@@ -16,6 +17,7 @@ export default async function AuditPage() {
     (await userHasPermission(user.id, 'nexus.audit')) ||
     (await userHasPermission(user.id, 'nexus.admin'));
   if (!canAudit) redirect('/');
+  const permissions = await getUserPermissions(user.id);
 
   const supabase = await createClient();
   const { data: rawEvents } = await supabase
@@ -34,7 +36,7 @@ export default async function AuditPage() {
   const formattedEvents = events.map((event) => formatAuditEvent(event, profileMap));
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" nav={[{ href: '/nexus', label: 'Dashboard' }]}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/audit" nav={nexusNav(permissions)}>
       <h1 className="mb-4 text-3xl font-extrabold">Access audit</h1>
       {!formattedEvents.length ? (
         <EmptyState title="No audit events yet" description="Role grants and suspensions will appear here." />

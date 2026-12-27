@@ -17,6 +17,7 @@ import {
 } from '../../lib/directory';
 import { DirectoryPagination } from './DirectoryPagination';
 import { DirectorySearch } from './DirectorySearch';
+import { nexusNav } from '../../lib/nav';
 
 export default async function DirectoryPage({
   searchParams,
@@ -61,7 +62,7 @@ export default async function DirectoryPage({
   const roles = isAdmin ? (await supabase.from('roles').select('id, key, name')).data ?? [] : [];
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" nav={[{ href: '/nexus', label: 'Dashboard' }]}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/directory" nav={nexusNav(permissions)}>
       <h1 className="mb-4 text-3xl font-extrabold">User directory</h1>
       <DirectorySearch initialQuery={query} isAdmin={isAdmin} />
       {error ? (

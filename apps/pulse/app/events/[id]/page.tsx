@@ -3,6 +3,7 @@ import { createClient, getUser, userHasPermission } from '@campuz360/auth/server
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, Input, ModuleChrome } from '@campuz360/ui';
 import { cancelRegistrationAction, markAttendedAction, registerAction, updateLocationAction } from '../../actions';
+import { PULSE_NAV } from '../../../lib/nav';
 
 export default async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await getUser();
@@ -15,7 +16,7 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
   const mine = (regs ?? []).find((r) => r.user_id === user.id);
 
   return (
-    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" nav={[{ href: '/pulse', label: 'Events' }]}>
+    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" currentPath="/pulse" nav={PULSE_NAV}>
       <h1 className="mb-2 text-3xl font-extrabold">{event?.title}</h1>
       <p className="text-mut">{event?.description}</p>
       <p className="mt-2 text-sm">{event?.location} · {event ? new Date(event.starts_at).toLocaleString() : ''}</p>

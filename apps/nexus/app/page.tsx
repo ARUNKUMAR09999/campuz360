@@ -3,6 +3,7 @@ import { createClient, getUser, getUserPermissions } from '@campuz360/auth/serve
 import { Badge, Button, Card, EmptyState, ModuleChrome } from '@campuz360/ui';
 import { redirect } from 'next/navigation';
 import { signOutAction } from './actions';
+import { nexusNav } from '../lib/nav';
 
 export default async function NexusHome() {
   const user = await getUser();
@@ -16,7 +17,6 @@ export default async function NexusHome() {
     .eq('is_active', true);
 
   const isAdmin = permissions.includes('nexus.admin');
-  const canAudit = isAdmin || permissions.includes('nexus.audit');
 
   return (
     <ModuleChrome
@@ -24,17 +24,8 @@ export default async function NexusHome() {
       emoji="🔐"
       color="#00b3ee"
       homeHref="/nexus"
-      nav={[
-        { href: '/nexus/profile', label: 'Profile' },
-        { href: '/nexus/directory', label: 'Directory' },
-        ...(isAdmin
-          ? [
-              { href: '/nexus/admin/roles', label: 'Roles' },
-              { href: '/nexus/admin/orgs', label: 'Orgs' },
-            ]
-          : []),
-        ...(canAudit ? [{ href: '/nexus/admin/audit', label: 'Audit' }] : []),
-      ]}
+      currentPath="/nexus"
+      nav={nexusNav(permissions)}
     >
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>

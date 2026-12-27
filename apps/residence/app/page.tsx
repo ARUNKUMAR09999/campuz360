@@ -11,6 +11,7 @@ import {
   roomChangeAction,
   setRoomStatusAction,
 } from './actions';
+import { RESIDENCE_NAV } from '../lib/nav';
 
 export default async function ResidenceHome() {
   const user = await getUser();
@@ -28,7 +29,7 @@ export default async function ResidenceHome() {
   const { data: announcements } = await supabase.from('residence_announcements').select('*').order('created_at', { ascending: false }).limit(5);
 
   return (
-    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" nav={[{ href: '/residence/maintenance', label: 'Maintenance' }]}>
+    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" currentPath="/residence" nav={RESIDENCE_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Housing</h1>
       <Card className="mb-6" accent="#0284c7">
         <h2 className="font-bold">Your room</h2>

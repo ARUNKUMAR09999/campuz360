@@ -1,4 +1,5 @@
 import { Card, ModuleChrome } from '@campuz360/ui';
+import { NEXUS_BASE_NAV } from '../../lib/nav';
 
 export default function DirectoryLoading() {
   return (
@@ -7,7 +8,8 @@ export default function DirectoryLoading() {
       emoji="🔐"
       color="#00b3ee"
       homeHref="/nexus"
-      nav={[{ href: '/nexus', label: 'Dashboard' }]}
+      currentPath="/nexus/directory"
+      nav={NEXUS_BASE_NAV}
     >
       <div aria-busy="true" aria-label="Loading user directory">
         <div className="mb-4 h-9 w-56 animate-pulse rounded-xl bg-line/60" />

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient, getUser } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Card, ModuleChrome } from '@campuz360/ui';
+import { PULSE_NAV } from '../../lib/nav';
 
 export default async function CalendarPage() {
   const user = await getUser();
@@ -18,7 +19,7 @@ export default async function CalendarPage() {
   }
 
   return (
-    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" nav={[{ href: '/pulse', label: 'Events' }]}>
+    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" currentPath="/pulse/calendar" nav={PULSE_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Event calendar</h1>
       <div className="space-y-3">
         {[...byDay.entries()].map(([day, items]) => (

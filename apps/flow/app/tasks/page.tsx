@@ -3,6 +3,7 @@ import { createClient, getUser, userHasPermission } from '@campuz360/auth/server
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, EmptyState, Input, ModuleChrome } from '@campuz360/ui';
 import { decideRequestAction } from '../actions';
+import { flowNav } from '../../lib/nav';
 
 export default async function TasksPage() {
   const user = await getUser();
@@ -17,7 +18,7 @@ export default async function TasksPage() {
     .order('created_at', { ascending: true });
 
   return (
-    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" nav={[{ href: '/flow', label: 'My requests' }]}>
+    <ModuleChrome title="Flow" emoji="🔄" color="#0095c7" homeHref="/flow" currentPath="/flow/tasks" nav={flowNav(canApprove)}>
       <h1 className="mb-4 text-3xl font-extrabold">Pending approvals</h1>
       {!tasks?.length ? <EmptyState title="No pending tasks" /> : (
         <div className="space-y-3">

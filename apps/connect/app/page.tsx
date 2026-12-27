@@ -3,6 +3,7 @@ import { createClient, getUser, userHasPermission } from '@campuz360/auth/server
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { publishAnnouncementAction } from './actions';
+import { CONNECT_NAV } from '../lib/nav';
 
 export default async function ConnectHome() {
   const user = await getUser();
@@ -16,10 +17,7 @@ export default async function ConnectHome() {
     .limit(20);
 
   return (
-    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" nav={[
-      { href: '/connect/notifications', label: 'Inbox' },
-      { href: '/connect/settings', label: 'Preferences' },
-    ]}>
+    <ModuleChrome title="Connect" emoji="📣" color="#33c2f1" homeHref="/connect" currentPath="/connect" nav={CONNECT_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Announcements</h1>
       {canAnnounce ? (
         <Card className="mb-6" accent="#33c2f1">

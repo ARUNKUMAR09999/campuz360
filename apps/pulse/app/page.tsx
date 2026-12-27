@@ -4,6 +4,7 @@ import { createClient, getUser, userHasPermission } from '@campuz360/auth/server
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { createEventAction, registerAction } from './actions';
+import { PULSE_NAV } from '../lib/nav';
 
 export default async function PulseHome({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await getUser();
@@ -16,7 +17,7 @@ export default async function PulseHome({ searchParams }: { searchParams: Promis
   const { data: events } = await query;
 
   return (
-    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" nav={[{ href: '/pulse/calendar', label: 'Calendar' }]}>
+    <ModuleChrome title="Pulse" emoji="🎟️" color="#0369a1" homeHref="/pulse" currentPath="/pulse" nav={PULSE_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Events</h1>
       <form className="mb-4 flex gap-2"><Input name="q" defaultValue={q} placeholder="Search events" /><Button type="submit" variant="outline">Search</Button></form>
       {canOrganize ? (

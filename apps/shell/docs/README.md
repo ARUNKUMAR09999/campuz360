@@ -71,6 +71,7 @@ Shell proxies module prefixes to remote origins (local ports by default):
 - Sign-in UX lives in **Nexus** (`/nexus/login`).
 - Shell reads the session via `@campuz360/auth/server` (`getUser`, `getUserPermissions`).
 - Nav items come from `MODULES` in `@campuz360/contracts`, filtered by permission keys such as `nexus.access`, `flow.access`, …
+- The Shell header keeps search available on mobile, marks the current sidebar item, and shows Sign in or Sign out with the session email.
 - When logged out, the dashboard may still show module tiles for discovery; real module pages enforce auth.
 
 > [!STEPS] Typical session
@@ -88,7 +89,7 @@ Canonical platform docs live in repo [`docs/`](/handbook). Module self-docs live
 pnpm handbook:sync   # copies platform + module docs into Shell content/
 ```
 
-Browse in-app at `/handbook`.
+Browse in-app at `/handbook`. Handbook keeps its own lightweight layout. On small screens the contents list collapses so the article comes first, and the current doc is marked. In-article links to handbook Markdown files such as `architecture.md` open the matching `/handbook/...` page.
 
 ## Dependencies
 

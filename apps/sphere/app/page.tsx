@@ -4,6 +4,7 @@ import { createClient, getUser } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { createCommunityAction, joinCommunityAction } from './actions';
+import { SPHERE_NAV } from '../lib/nav';
 
 export default async function SphereHome({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await getUser();
@@ -15,7 +16,7 @@ export default async function SphereHome({ searchParams }: { searchParams: Promi
   const { data: communities } = await query;
 
   return (
-    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere">
+    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere" currentPath="/sphere" nav={SPHERE_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Communities</h1>
       <form className="mb-4 flex gap-2"><Input name="q" placeholder="Search communities" defaultValue={q} /><Button type="submit" variant="outline">Search</Button></form>
       <Card className="mb-6" accent="#0ea5a4">

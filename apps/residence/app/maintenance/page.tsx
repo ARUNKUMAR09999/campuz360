@@ -3,6 +3,7 @@ import { createClient, getUser, userHasPermission } from '@campuz360/auth/server
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Badge, Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { closeTicketAction, reportMaintenanceAction } from '../actions';
+import { RESIDENCE_NAV } from '../../lib/nav';
 
 export default async function MaintenancePage() {
   const user = await getUser();
@@ -15,7 +16,7 @@ export default async function MaintenancePage() {
     .order('created_at', { ascending: false });
 
   return (
-    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" nav={[{ href: '/residence', label: 'Housing' }]}>
+    <ModuleChrome title="Residence" emoji="🏠" color="#0284c7" homeHref="/residence" currentPath="/residence/maintenance" nav={RESIDENCE_NAV}>
       <h1 className="mb-4 text-3xl font-extrabold">Maintenance</h1>
       <Card className="mb-6">
         <form action={reportMaintenanceAction} className="space-y-3">

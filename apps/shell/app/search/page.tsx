@@ -35,7 +35,12 @@ export default async function SearchPage({
   const hasAnySearchAccess = canSearchSphere || canSearchPulse;
 
   return (
-    <ShellLayout email={user.email} permissions={permissions} unreadCount={unreadCount}>
+    <ShellLayout
+      email={user.email}
+      permissions={permissions}
+      unreadCount={unreadCount}
+      searchQuery={query}
+    >
       <h1 className="mb-4 text-3xl font-extrabold">Search results</h1>
       <p className="mb-6 text-mut">Query: {query || '(empty)'}</p>
 

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
+import { nexusNav } from '../../../lib/nav';
 import { Button, Card, Input, Label, ModuleChrome } from '@campuz360/ui';
 import { createOrgAction } from './actions';
 import { AutoDismissBanner } from './auto-dismiss-banner';
@@ -15,6 +16,7 @@ export default async function OrgsPage({ searchParams }: OrgsPageProps) {
   const user = await getUser();
   if (!user) redirect('/login');
   if (!(await userHasPermission(user.id, 'nexus.admin'))) redirect('/');
+  const permissions = await getUserPermissions(user.id);
 
   const { error, success } = await searchParams;
   const errorMessage = getOrgErrorMessage(error);
@@ -43,12 +45,8 @@ export default async function OrgsPage({ searchParams }: OrgsPageProps) {
       emoji="🔐"
       color="#00b3ee"
       homeHref="/nexus"
-      nav={[
-        { href: '/nexus', label: 'Dashboard' },
-        { href: '/nexus/directory', label: 'Directory' },
-        { href: '/nexus/admin/roles', label: 'Roles' },
-        { href: '/nexus/admin/audit', label: 'Audit' },
-      ]}
+      currentPath="/nexus/admin/orgs"
+      nav={nexusNav(permissions)}
     >
       <div className="mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Organizational units</h1>

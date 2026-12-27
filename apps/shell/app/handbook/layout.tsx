@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@campuz360/ui';
-import { HANDBOOK_DOCS } from '../../lib/handbook';
+import { HandbookNav } from '../../components/HandbookNav';
 import './handbook.css';
 
 export default function HandbookLayout({ children }: { children: React.ReactNode }) {
@@ -19,22 +19,10 @@ export default function HandbookLayout({ children }: { children: React.ReactNode
         </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[240px_1fr]">
-        <nav className="h-fit rounded-2xl border border-line bg-card p-4 lg:sticky lg:top-4">
-          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-mut">Contents</p>
-          <ul className="space-y-1 text-sm font-semibold">
-            {HANDBOOK_DOCS.map((doc) => (
-              <li key={doc.slug}>
-                <Link
-                  href={doc.slug === 'index' ? '/handbook' : `/handbook/${doc.slug}`}
-                  className="block rounded-lg px-2 py-1.5 text-ink hover:bg-[#e6f7fd] hover:text-blue"
-                >
-                  {doc.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div>{children}</div>
+        <div className="order-2 lg:order-1">
+          <HandbookNav />
+        </div>
+        <div className="order-1 lg:order-2">{children}</div>
       </div>
     </div>
   );

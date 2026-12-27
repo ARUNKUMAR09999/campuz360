@@ -3,6 +3,7 @@ import { createClient, getUser } from '@campuz360/auth/server';
 import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import { Button, Card, Input, ModuleChrome } from '@campuz360/ui';
 import { commentAction, createPostAction, decideJoinAction, deletePostAction, reportPostAction } from '../../actions';
+import { SPHERE_NAV } from '../../../lib/nav';
 
 export default async function CommunityPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getUser();
@@ -14,7 +15,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
   const { data: pending } = await supabase.from('sphere_memberships').select('*, profiles:user_id(display_name)').eq('community_id', id).eq('status', 'pending');
 
   return (
-    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere" nav={[{ href: '/sphere', label: 'Communities' }]}>
+    <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere" currentPath="/sphere" nav={SPHERE_NAV}>
       <h1 className="mb-2 text-3xl font-extrabold">{community?.name}</h1>
       <p className="mb-6 text-mut">{community?.description}</p>
       {(pending ?? []).length ? (

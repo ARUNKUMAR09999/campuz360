@@ -1,16 +1,18 @@
 import { redirect } from 'next/navigation';
-import { createClient, getUser, userHasPermission } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions, userHasPermission } from '@campuz360/auth/server';
 import { Badge, Card, ModuleChrome } from '@campuz360/ui';
+import { nexusNav } from '../../../lib/nav';
 
 export default async function RolesPage() {
   const user = await getUser();
   if (!user) redirect('/login');
   if (!(await userHasPermission(user.id, 'nexus.admin'))) redirect('/');
+  const permissions = await getUserPermissions(user.id);
   const supabase = await createClient();
   const { data: roles } = await supabase.from('roles').select('id, key, name, description, role_permissions(permissions(key))');
 
   return (
-    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" nav={[{ href: '/nexus', label: 'Dashboard' }]}>
+    <ModuleChrome title="Nexus" emoji="🔐" color="#00b3ee" homeHref="/nexus" currentPath="/nexus/admin/roles" nav={nexusNav(permissions)}>
       <h1 className="mb-4 text-3xl font-extrabold">Roles & permissions</h1>
       <div className="grid gap-4 md:grid-cols-2">
         {(roles ?? []).map((role: any) => (
