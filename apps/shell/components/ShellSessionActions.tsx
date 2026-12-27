@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { accountInitials } from '../lib/shell-nav';
 import { shellSignOut } from '../app/actions';
 
 interface ShellSessionActionsProps {
@@ -11,34 +12,54 @@ export const ShellSessionActions = ({ email, compact = false }: ShellSessionActi
     return (
       <Link
         href="/nexus/login"
-        className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+        className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark"
       >
         Sign in
       </Link>
     );
   }
 
+  const initials = accountInitials(email);
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-3">
+        <a href="/nexus/profile" title={email} className="flex items-center gap-2 text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+            {initials}
+          </span>
+          <span className="truncate text-sm font-semibold">{email}</span>
+        </a>
+        <form action={shellSignOut}>
+          <button
+            type="submit"
+            className="w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-white hover:bg-white/10"
+          >
+            Sign out
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
-    <div className={compact ? 'flex flex-col gap-2' : 'flex items-center gap-2'}>
+    <div className="flex items-center gap-2">
       <a
         href="/nexus/profile"
         title={email}
-        className={
-          compact
-            ? 'truncate text-sm font-semibold text-white'
-            : 'max-w-[7rem] truncate text-sm text-mut hover:text-blue sm:max-w-[12rem]'
-        }
+        className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-bg py-1 pl-1 pr-3 text-ink hover:border-primary"
       >
-        {email}
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+          {initials}
+        </span>
+        <span className="hidden max-w-[8rem] truncate text-sm text-mut sm:inline md:max-w-[11rem]">
+          {email}
+        </span>
       </a>
       <form action={shellSignOut}>
         <button
           type="submit"
-          className={
-            compact
-              ? 'rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-white/10'
-              : 'rounded-xl border border-line px-3 py-2 text-sm font-semibold hover:border-primary'
-          }
+          className="h-10 rounded-full border border-line px-3 text-sm font-semibold hover:border-primary"
         >
           Sign out
         </button>

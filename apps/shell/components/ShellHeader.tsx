@@ -1,29 +1,37 @@
 'use client';
 
-import { notificationBellLabel } from '../lib/shell-nav';
+import type { ShellNotification } from '../lib/unread-notifications';
+import { ShellNavIcon } from './ShellNavIcon';
+import { ShellNotifications } from './ShellNotifications';
 import { ShellSearchForm } from './ShellSearchForm';
 import { ShellSessionActions } from './ShellSessionActions';
 
 interface ShellHeaderProps {
   open: boolean;
+  collapsed: boolean;
   email?: string | null;
   unreadCount: number;
+  notifications: ShellNotification[];
   searchQuery?: string;
   onToggleMenu: () => void;
+  onToggleCollapsed: () => void;
 }
 
 export const ShellHeader = ({
   open,
+  collapsed,
   email,
   unreadCount,
+  notifications,
   searchQuery,
   onToggleMenu,
+  onToggleCollapsed,
 }: ShellHeaderProps) => (
-  <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-    <div className="flex items-center gap-3 px-4 py-3">
+  <header className="sticky top-0 z-30 border-b border-line/80 bg-white/85 backdrop-blur-md">
+    <div className="flex items-center gap-3 px-4 py-3 md:px-6">
       <button
         type="button"
-        className="rounded-lg border border-line px-3 py-1 text-sm font-semibold md:hidden"
+        className="h-10 rounded-full border border-line px-3 text-sm font-semibold md:hidden"
         onClick={onToggleMenu}
         aria-expanded={open}
         aria-controls="shell-sidebar"
@@ -31,27 +39,27 @@ export const ShellHeader = ({
       >
         {open ? 'Close' : 'Menu'}
       </button>
+      <button
+        type="button"
+        className="hidden h-10 w-10 items-center justify-center rounded-full border border-line text-ink hover:border-primary md:inline-flex"
+        onClick={onToggleCollapsed}
+        aria-expanded={!collapsed}
+        aria-controls="shell-sidebar"
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
+        <ShellNavIcon name={collapsed ? 'expand' : 'collapse'} className="h-4 w-4" />
+      </button>
       <ShellSearchForm
         id="shell-search"
         searchQuery={searchQuery}
         className="hidden min-w-0 flex-1 md:block"
       />
-      <a
-        href="/connect/notifications"
-        className="relative ml-auto rounded-xl border border-line px-3 py-2 text-sm font-semibold md:ml-0"
-        aria-label={notificationBellLabel(unreadCount)}
-      >
-        <span aria-hidden="true">🔔</span>
-        {unreadCount > 0 ? (
-          <span className="absolute -right-1 -top-1 rounded-full bg-danger px-1.5 text-[10px] text-white">
-            {unreadCount}
-          </span>
-        ) : null}
-      </a>
-      <div className="hidden min-w-0 md:block">
-        <ShellSessionActions email={email} />
-      </div>
-      <div className="md:hidden">
+      <ShellNotifications
+        unreadCount={unreadCount}
+        notifications={notifications}
+        signedIn={Boolean(email)}
+      />
+      <div className="min-w-0">
         <ShellSessionActions email={email} />
       </div>
     </div>

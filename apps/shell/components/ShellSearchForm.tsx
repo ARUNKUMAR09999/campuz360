@@ -15,7 +15,7 @@ export const ShellSearchForm = ({ id, searchQuery = '', className }: ShellSearch
       type="search"
       defaultValue={searchQuery}
       placeholder="Search communities, events…"
-      className="h-10 w-full rounded-xl border border-line px-3 text-sm md:max-w-md"
+      className="h-11 w-full rounded-full border border-line bg-bg px-4 text-sm text-ink placeholder:text-mut md:max-w-xl"
     />
   </form>
 );

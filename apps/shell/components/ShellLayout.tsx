@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { readSidebarCollapsed, writeSidebarCollapsed } from '../lib/shell-sidebar';
+import type { ShellNotification } from '../lib/unread-notifications';
+import { ShellFooter } from './ShellFooter';
 import { ShellHeader } from './ShellHeader';
 import { ShellSidebar } from './ShellSidebar';
 
@@ -10,6 +13,7 @@ export interface ShellLayoutProps {
   email?: string | null;
   permissions: string[];
   unreadCount?: number;
+  notifications?: ShellNotification[];
   searchQuery?: string;
 }
 
@@ -18,11 +22,17 @@ export function ShellLayout({
   email,
   permissions,
   unreadCount = 0,
+  notifications = [],
   searchQuery,
 }: ShellLayoutProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(readSidebarCollapsed(window.localStorage));
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
@@ -48,31 +58,42 @@ export function ShellLayout({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  const toggleCollapsed = () => {
+    setCollapsed((value) => {
+      const next = !value;
+      writeSidebarCollapsed(window.localStorage, next);
+      return next;
+    });
+  };
+
   return (
     <div className="min-h-screen bg-bg">
       <div className="flex min-h-screen">
-        <div id="shell-sidebar" className="md:self-stretch">
+        <div id="shell-sidebar" className="md:sticky md:top-0 md:h-screen md:self-start">
           <ShellSidebar
             open={open}
+            collapsed={collapsed}
             pathname={pathname}
             email={email}
             permissions={permissions}
             inertWhenClosed={!isDesktop && !open}
             onNavigate={() => setOpen(false)}
+            onToggleCollapsed={toggleCollapsed}
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <ShellHeader
             open={open}
+            collapsed={collapsed}
             email={email}
             unreadCount={unreadCount}
+            notifications={notifications}
             searchQuery={searchQuery}
             onToggleMenu={() => setOpen((value) => !value)}
+            onToggleCollapsed={toggleCollapsed}
           />
-          <main className="flex-1 px-4 py-8">{children}</main>
-          <footer className="border-t border-line px-4 py-4 text-sm text-mut">
-            Campuz360 · A MentorBridge initiative
-          </footer>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-6">{children}</main>
+          <ShellFooter email={email} permissions={permissions} />
         </div>
       </div>
       {open ? (

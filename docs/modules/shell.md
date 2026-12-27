@@ -28,7 +28,7 @@ flowchart LR
 
 | Concern | Location |
 | --- | --- |
-| Global layout & permission nav | [`components/ShellLayout.tsx`](../components/ShellLayout.tsx) |
+| Global layout, permission nav & footer | [`components/ShellLayout.tsx`](../components/ShellLayout.tsx), [`components/ShellFooter.tsx`](../components/ShellFooter.tsx) |
 | Dashboard tiles & session summary | [`app/page.tsx`](../app/page.tsx) |
 | Handbook (Flowdown) | [`app/handbook/*`](../app/handbook), [`lib/handbook.ts`](../lib/handbook.ts) |
 | Cross-module search UI | [`app/search/page.tsx`](../app/search/page.tsx) |
@@ -72,6 +72,9 @@ Shell proxies module prefixes to remote origins (local ports by default):
 - Shell reads the session via `@campuz360/auth/server` (`getUser`, `getUserPermissions`).
 - Nav items come from `MODULES` in `@campuz360/contracts`, filtered by permission keys such as `nexus.access`, `flow.access`, …
 - The Shell header keeps search available on mobile, marks the current sidebar item, and shows Sign in or Sign out with the session email.
+- The notifications bell opens a popover with the latest five Connect notifications. Show all opens `/connect/notifications`.
+- On desktop the sidebar can collapse to an icon rail. The choice is remembered in the browser, and the mobile layout still uses a full drawer.
+- The dashboard uses a branded hero, session metrics, and module cards. The Shell footer repeats platform links, permitted modules, and account actions.
 - When logged out, the dashboard may still show module tiles for discovery; real module pages enforce auth.
 
 > [!STEPS] Typical session

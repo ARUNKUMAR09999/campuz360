@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isShellNavActive, notificationBellLabel } from './shell-nav';
+import { accountInitials, isShellNavActive, notificationBellLabel } from './shell-nav';
 
 describe('isShellNavActive', () => {
   it('matches Dashboard only on the home route', () => {
@@ -20,5 +20,15 @@ describe('notificationBellLabel', () => {
     expect(notificationBellLabel(0)).toBe('Notifications');
     expect(notificationBellLabel(1)).toBe('Notifications, 1 unread');
     expect(notificationBellLabel(2)).toBe('Notifications, 2 unread');
+  });
+});
+
+describe('accountInitials', () => {
+  it('uses the first two characters of a simple local part', () => {
+    expect(accountInitials('demo01@campuz360.test')).toBe('DE');
+  });
+
+  it('uses the first letter of dotted name parts', () => {
+    expect(accountInitials('ada.lovelace@campuz360.test')).toBe('AL');
   });
 });

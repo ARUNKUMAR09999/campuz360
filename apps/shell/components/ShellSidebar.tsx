@@ -4,75 +4,133 @@ import Link from 'next/link';
 import { MODULES } from '@campuz360/contracts';
 import { Logo, cn } from '@campuz360/ui';
 import { isShellNavActive } from '../lib/shell-nav';
+import { ShellNavIcon } from './ShellNavIcon';
 import { ShellSessionActions } from './ShellSessionActions';
+import { ShellSidebarNavLink } from './ShellSidebarNav';
 
 interface ShellSidebarProps {
   open: boolean;
+  collapsed: boolean;
   pathname: string;
   email?: string | null;
   permissions: string[];
   inertWhenClosed: boolean;
   onNavigate: () => void;
+  onToggleCollapsed: () => void;
 }
-
-const linkClass = (active: boolean) =>
-  cn(
-    'block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-white/10',
-    active ? 'bg-white/15 text-white' : 'text-white',
-  );
 
 export const ShellSidebar = ({
   open,
+  collapsed,
   pathname,
   email,
   permissions,
   inertWhenClosed,
   onNavigate,
+  onToggleCollapsed,
 }: ShellSidebarProps) => {
   const links = MODULES.filter((module) => permissions.includes(module.permission));
+  const railCollapsed = collapsed && !open;
 
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-ink text-white transition md:static md:min-h-full md:translate-x-0',
+        'fixed inset-y-0 left-0 z-40 flex flex-col border-r border-white/10 bg-ink text-white transition-[width,transform] md:static md:h-screen md:translate-x-0',
         open ? 'translate-x-0' : '-translate-x-full',
+        railCollapsed ? 'w-[4.75rem]' : 'w-72',
       )}
       inert={inertWhenClosed ? true : undefined}
     >
-      <Link href="/" className="flex items-center gap-2 px-4 py-5 font-extrabold" onClick={onNavigate}>
-        <Logo size={28} /> Campuz360
-      </Link>
-      <nav className="flex-1 space-y-1 px-3" aria-label="Platform">
+      <div className={cn('flex items-center gap-2 px-3 py-5', railCollapsed && 'justify-center px-2')}>
         <Link
-          className={linkClass(isShellNavActive(pathname, '/'))}
           href="/"
-          aria-current={isShellNavActive(pathname, '/') ? 'page' : undefined}
+          className={cn('flex min-w-0 items-center gap-3', railCollapsed && 'justify-center')}
           onClick={onNavigate}
+          title={railCollapsed ? 'Campuz360' : undefined}
         >
-          Dashboard
+          <Logo size={32} />
+          <span className={railCollapsed ? 'sr-only' : undefined}>
+            <span className="block text-base font-extrabold tracking-tight text-white">Campuz360</span>
+            <span className="block text-[11px] font-medium tracking-wide text-white/55">
+              Campus platform
+            </span>
+          </span>
         </Link>
-        <Link
-          className={linkClass(isShellNavActive(pathname, '/handbook'))}
-          href="/handbook"
-          aria-current={isShellNavActive(pathname, '/handbook') ? 'page' : undefined}
-          onClick={onNavigate}
-        >
-          Handbook
-        </Link>
-        {links.map((module) => (
-          <a
-            key={module.id}
-            className={linkClass(isShellNavActive(pathname, module.path))}
-            href={module.path}
-            aria-current={isShellNavActive(pathname, module.path) ? 'page' : undefined}
-            onClick={onNavigate}
+      </div>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Platform">
+        <div>
+          <p
+            className={cn(
+              'mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
+              railCollapsed && 'sr-only',
+            )}
           >
-            {module.emoji} {module.name}
-          </a>
-        ))}
+            Platform
+          </p>
+          <div className="space-y-1">
+            <ShellSidebarNavLink
+              href="/"
+              label="Dashboard"
+              active={isShellNavActive(pathname, '/')}
+              collapsed={railCollapsed}
+              onNavigate={onNavigate}
+              icon={<ShellNavIcon name="dashboard" />}
+            />
+            <ShellSidebarNavLink
+              href="/handbook"
+              label="Handbook"
+              active={isShellNavActive(pathname, '/handbook')}
+              collapsed={railCollapsed}
+              onNavigate={onNavigate}
+              icon={<ShellNavIcon name="handbook" />}
+            />
+          </div>
+        </div>
+        <div>
+          <p
+            className={cn(
+              'mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
+              railCollapsed && 'sr-only',
+            )}
+          >
+            Modules
+          </p>
+          <div className="space-y-1">
+            {links.map((module) => (
+              <ShellSidebarNavLink
+                key={module.id}
+                href={module.path}
+                label={module.name}
+                active={isShellNavActive(pathname, module.path)}
+                collapsed={railCollapsed}
+                onNavigate={onNavigate}
+                external
+                icon={<span aria-hidden="true">{module.emoji}</span>}
+              />
+            ))}
+          </div>
+        </div>
       </nav>
-      <div className="border-t border-white/10 px-3 py-4 md:hidden">
-        <ShellSessionActions email={email} compact />
+      <div className="mt-auto border-t border-white/10 px-3 py-3">
+        <button
+          type="button"
+          className={cn(
+            'mb-3 hidden h-10 w-full items-center rounded-xl text-sm font-semibold text-white/80 hover:bg-white/8 hover:text-white md:flex',
+            railCollapsed ? 'justify-center' : 'gap-2 px-2.5',
+          )}
+          onClick={onToggleCollapsed}
+          aria-expanded={!railCollapsed}
+          aria-controls="shell-sidebar"
+          aria-label={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          <ShellNavIcon name={railCollapsed ? 'expand' : 'collapse'} />
+          <span className={railCollapsed ? 'sr-only' : undefined}>
+            {railCollapsed ? 'Expand' : 'Collapse'}
+          </span>
+        </button>
+        <div className="md:hidden">
+          <ShellSessionActions email={email} compact />
+        </div>
       </div>
     </aside>
   );
