@@ -1,6 +1,13 @@
 import { redirect } from 'next/navigation';
 import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
-import { Badge, DataTable, EmptyState, ModuleChrome, PageIntro, type DataTableColumn } from '@campuz360/ui';
+import {
+  Badge,
+  DataTable,
+  EmptyState,
+  ModuleChrome,
+  PageIntro,
+  type DataTableColumn,
+} from '@campuz360/ui';
 import {
   type DirectoryProfile,
   type DirectorySort,
@@ -11,11 +18,16 @@ import {
   parseDirectoryParams,
   sanitizeDirectoryRows,
 } from '../../lib/directory';
+import { loadCampusInboxPreview } from '../../lib/inbox-preview';
+import { nexusNav } from '../../lib/nav';
+import {
+  groupAssignmentsByUser,
+  type FormattedRoleAssignment,
+  type RoleAssignmentRow,
+} from '../../lib/roles';
 import { DirectoryFilters } from './DirectoryFilters';
 import { DirectoryNameCell } from './DirectoryNameCell';
 import { DirectoryRowActions } from './DirectoryRowActions';
-import { loadCampusInboxPreview } from '../../lib/inbox-preview';
-import { nexusNav } from '../../lib/nav';
 
 export default async function DirectoryPage({
   searchParams,
@@ -46,17 +58,41 @@ export default async function DirectoryPage({
 
   if (query) {
     const adminFilter = isAdmin ? buildAdminSearchFilter(query) : null;
-    if (adminFilter) {
-      profileQuery = profileQuery.or(adminFilter);
-    } else {
-      profileQuery = profileQuery.ilike('display_name', `%${escapeIlikePattern(query)}%`);
-    }
+    profileQuery = adminFilter
+      ? profileQuery.or(adminFilter)
+      : profileQuery.ilike('display_name', `%${escapeIlikePattern(query)}%`);
   }
 
   const { data: rawProfiles, count, error } = await profileQuery.returns<DirectoryProfile[]>();
   const totalCount = count ?? rawProfiles?.length ?? 0;
   const profiles = sanitizeDirectoryRows(rawProfiles ?? [], isAdmin);
-  const roles = isAdmin ? (await supabase.from('roles').select('id, key, name')).data ?? [] : [];
+
+  let roles: { id: string; key: string; name: string }[] = [];
+  let assignmentsByUser = new Map<string, FormattedRoleAssignment[]>();
+  let rolesError: unknown = null;
+  let assignmentsError: unknown = null;
+
+  if (isAdmin && !error) {
+    const { data: roleRows, error: roleErr } = await supabase
+      .from('roles')
+      .select('id, key, name')
+      .order('name');
+    rolesError = roleErr;
+    roles = roleRows ?? [];
+    const profileIds = profiles.map((p) => p.id);
+    if (!rolesError && profileIds.length > 0) {
+      const { data: assignmentRows, error: assignmentErr } = await supabase
+        .from('user_roles')
+        .select('id, user_id, module_scope, org_unit_id, roles(key, name), org_units(name)')
+        .in('user_id', profileIds);
+      assignmentsError = assignmentErr;
+      if (!assignmentsError) {
+        assignmentsByUser = groupAssignmentsByUser((assignmentRows ?? []) as RoleAssignmentRow[]);
+      }
+    }
+  }
+
+  const hasError = Boolean(error || rolesError || assignmentsError);
   const sortHref = (column: DirectorySort) =>
     buildDirectorySortHref({ q: query, status, sort, dir, column });
   const inbox = await loadCampusInboxPreview(user.id);
@@ -78,6 +114,7 @@ export default async function DirectoryPage({
             sortHref: sortHref('email'),
             sortDirection: sort === 'email' ? dir : (false as const),
           },
+          { id: 'roles', header: 'Roles' },
         ]
       : []),
     {
@@ -97,7 +134,7 @@ export default async function DirectoryPage({
       <p className="mb-3 text-sm font-semibold text-ink">
         {totalCount} {totalCount === 1 ? 'user' : 'users'}
       </p>
-      {error ? (
+      {hasError ? (
         <EmptyState title="Unable to load directory" description="Please try again in a moment." />
       ) : profiles.length === 0 ? (
         <EmptyState
@@ -112,22 +149,38 @@ export default async function DirectoryPage({
         <DataTable
           caption="Campus users"
           columns={columns}
-          rows={profiles.map((profile) => ({
-            id: profile.id,
-            cells: {
-              name: <DirectoryNameCell name={profile.display_name} />,
-              email: profile.email ?? 'No email',
-              status: !profile.is_active ? <Badge tone="warn">Suspended</Badge> : <Badge tone="success">Active</Badge>,
-              actions: isAdmin ? (
-                <DirectoryRowActions profile={profile} currentUserId={user.id} roles={roles} />
-              ) : null,
-            },
-            sortValues: {
-              name: profile.display_name,
-              email: profile.email ?? '',
-              status: profile.is_active ? 1 : 0,
-            },
-          }))}
+          rows={profiles.map((profile) => {
+            const userAssignments = isAdmin ? (assignmentsByUser.get(profile.id) ?? []) : [];
+            return {
+              id: profile.id,
+              cells: {
+                name: <DirectoryNameCell name={profile.display_name} />,
+                email: profile.email ?? 'No email',
+                roles: isAdmin ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {userAssignments.length > 0 ? (
+                      userAssignments.map((assignment) => (
+                        <Badge key={assignment.id}>
+                          {assignment.roleName} · {assignment.scopeLabel}
+                        </Badge>
+                      ))
+                    ) : (
+                      <p className="text-xs text-mut">No roles assigned</p>
+                    )}
+                  </div>
+                ) : null,
+                status: !profile.is_active ? <Badge tone="warn">Suspended</Badge> : <Badge tone="success">Active</Badge>,
+                actions: isAdmin ? (
+                  <DirectoryRowActions profile={profile} currentUserId={user.id} roles={roles} />
+                ) : null,
+              },
+              sortValues: {
+                name: profile.display_name,
+                email: profile.email ?? '',
+                status: profile.is_active ? 1 : 0,
+              },
+            };
+          })}
         />
       )}
     </ModuleChrome>
