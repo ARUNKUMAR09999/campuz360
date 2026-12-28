@@ -3,6 +3,7 @@
 import { useRef, type FormEvent, type ReactNode } from 'react';
 import { gooeyToast } from 'goey-toast';
 import type { CampusFormAction } from '../lib/campus-action';
+import { hideCampusPageLoader, showCampusPageLoader } from '../lib/campus-loader-pending';
 import { fireCampusSuccess, resolveCampusResult, type CampusToastCopy } from '../lib/campus-toast';
 
 interface CampusToastFormProps {
@@ -31,15 +32,20 @@ export const CampusToastForm = ({
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    showCampusPageLoader();
     const pending = (async () => {
-      const value = await action(formData);
-      const result = resolveCampusResult(value, success, error);
-      if (!result.ok) {
-        const fail = new Error(result.title) as Error & { description?: string };
-        fail.description = result.description;
-        throw fail;
+      try {
+        const value = await action(formData);
+        const result = resolveCampusResult(value, success, error);
+        if (!result.ok) {
+          const fail = new Error(result.title) as Error & { description?: string };
+          fail.description = result.description;
+          throw fail;
+        }
+        return result;
+      } finally {
+        hideCampusPageLoader();
       }
-      return result;
     })();
 
     void gooeyToast.promise(pending, {

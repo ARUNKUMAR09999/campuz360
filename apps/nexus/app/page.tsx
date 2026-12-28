@@ -19,10 +19,11 @@ import {
 } from '@campuz360/ui';
 import { redirect } from 'next/navigation';
 import { signOutAction } from './actions';
+import { ModuleNameCell } from './ModuleNameCell';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
 import { nexusNav } from '../lib/nav';
 
-const MODULE_SORTS = ['name', 'description', 'path'] as const;
+const MODULE_SORTS = ['name', 'path'] as const;
 
 export default async function NexusHome({
   searchParams,
@@ -140,7 +141,6 @@ export default async function NexusHome({
           caption="Accessible modules"
           columns={[
             { id: 'name', header: 'Module', sortable: true, sortHref: sortHref('name', 'asc'), sortDirection: sort === 'name' ? dir : false },
-            { id: 'description', header: 'Description', sortable: true, sortHref: sortHref('description', 'asc'), sortDirection: sort === 'description' ? dir : false },
             { id: 'path', header: 'Path', sortable: true, sortHref: sortHref('path', 'asc'), sortDirection: sort === 'path' ? dir : false },
             { id: 'actions', header: 'Open' },
           ]}
@@ -148,12 +148,13 @@ export default async function NexusHome({
             id: module.id,
             cells: {
               name: (
-                <span className="inline-flex items-center gap-2 font-semibold">
-                  <CampusModuleIcon name={module.id} className="h-4 w-4 text-ink" />
-                  {module.name}
-                </span>
+                <ModuleNameCell
+                  id={module.id}
+                  name={module.name}
+                  path={module.path}
+                  description={module.description}
+                />
               ),
-              description: module.description,
               path: <code className="text-xs text-mut">{module.path}</code>,
               actions: (
                 <Button asChild size="sm">
@@ -163,7 +164,6 @@ export default async function NexusHome({
             },
             sortValues: {
               name: module.name,
-              description: module.description,
               path: module.path,
             },
           }))}

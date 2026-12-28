@@ -12,6 +12,7 @@
     "lint": "echo \"no lint\""
   },
   "peerDependencies": {
+    "next": "^15.0.0 || ^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -32,6 +33,7 @@
     "@campuz360/config": "workspace:*",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
+    "next": "^15.3.4",
     "typescript": "^5.8.3"
   }
 }

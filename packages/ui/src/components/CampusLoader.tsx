@@ -3,19 +3,22 @@ import { cn } from '../lib/cn';
 
 export interface CampusLoaderProps {
   overlay?: boolean;
+  dim?: boolean;
 }
 
-export const CampusLoader = ({ overlay = false }: CampusLoaderProps) => (
+export const CampusLoader = ({ overlay = false, dim = false }: CampusLoaderProps) => (
   <div
     className={cn(
-      'campus-loader flex flex-col items-center justify-center bg-bg px-4',
+      'campus-loader flex flex-col items-center justify-center px-4',
       overlay ? 'fixed inset-0 z-[80]' : 'min-h-screen',
+      dim ? 'bg-bg/70' : 'bg-bg',
     )}
     role="status"
     aria-live="polite"
     aria-busy="true"
     aria-label="Loading Campuz360"
     data-campus-loader=""
+    data-campus-loader-dim={dim ? '' : undefined}
   >
     <CampusLoaderMark />
     <p className="campus-loader-copy mt-5 text-center">

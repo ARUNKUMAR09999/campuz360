@@ -27,7 +27,9 @@ import {
   parseSortDir,
 } from '@campuz360/ui';
 import { createBuildingAction, roomChangeAction } from './actions';
+import { AlertTitleCell } from '../components/AlertTitleCell';
 import { BuildingCard } from '../components/BuildingCard';
+import { BuildingNameCell } from '../components/BuildingNameCell';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
 import { RESIDENCE_NAV } from '../lib/nav';
 
@@ -241,14 +243,12 @@ export default async function ResidenceHome({
               caption="Building alerts"
               columns={[
                 { id: 'title', header: 'Title', sortable: true, sortHref: alertSortHref('title', 'asc'), sortDirection: alertSort === 'title' ? alertDir : false },
-                { id: 'content', header: 'Message' },
                 { id: 'created', header: 'Posted', sortable: true, sortHref: alertSortHref('created_at', 'desc'), sortDirection: alertSort === 'created_at' ? alertDir : false },
               ]}
               rows={(announcements ?? []).map((announcement) => ({
                 id: announcement.id,
                 cells: {
-                  title: announcement.title,
-                  content: announcement.content,
+                  title: <AlertTitleCell title={announcement.title} content={announcement.content} />,
                   created: <CampusDateStamp value={announcement.created_at} variant="compact" />,
                 },
                 sortValues: {
@@ -300,7 +300,7 @@ export default async function ResidenceHome({
                 return {
                   id: building.id,
                   cells: {
-                    name: building.name,
+                    name: <BuildingNameCell name={building.name} rooms={stats.total} occupied={stats.occupied} />,
                     rooms: stats.total,
                     occupied: stats.occupied,
                     hint: <Badge tone="success">Cards view for rooms</Badge>,

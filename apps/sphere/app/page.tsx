@@ -30,9 +30,9 @@ import {
   parseListView,
   parseSortColumn,
   parseSortDir,
-  richTextToPlain,
 } from '@campuz360/ui';
 import { createCommunityAction, joinCommunityAction } from './actions';
+import { CommunityNameCell } from '../components/CommunityNameCell';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
 import { SPHERE_NAV } from '../lib/nav';
 
@@ -196,17 +196,15 @@ export default async function SphereHome({
             { id: 'members', header: 'Members' },
             { id: 'visibility', header: 'Visibility', sortable: true, sortHref: sortHref('is_private', 'asc'), sortDirection: sort === 'is_private' ? dir : false },
             { id: 'created', header: 'Created', sortable: true, sortHref: sortHref('created_at', 'desc'), sortDirection: sort === 'created_at' ? dir : false },
-            { id: 'description', header: 'Description' },
             { id: 'actions', header: 'Actions' },
           ]}
           rows={(communities as CommunityRow[]).map((community) => ({
             id: community.id,
             cells: {
-              name: community.name,
+              name: <CommunityNameCell id={community.id} name={community.name} description={community.description} />,
               members: community.sphere_memberships?.[0]?.count ?? 0,
               visibility: community.is_private ? <Badge tone="warn">Private</Badge> : <Badge tone="success">Public</Badge>,
               created: <CampusDateStamp value={community.created_at} variant="compact" />,
-              description: richTextToPlain(community.description ?? ''),
               actions: <div className="flex flex-wrap gap-2">{communityActions(community)}</div>,
             },
             sortValues: {

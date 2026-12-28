@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Search } from '@campuz360/ui';
+import { Button, hideCampusPageLoader, Search, showCampusPageLoader } from '@campuz360/ui';
 import {
   buildDirectoryHref,
   type DirectorySort,
@@ -27,6 +27,12 @@ export function DirectorySearch({ initialQuery, isAdmin, status, sort, dir }: Di
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSubmittedRef = useRef(initialQuery.trim());
   const label = isAdmin ? 'Search by name or email' : 'Search by name';
+
+  useEffect(() => {
+    if (!isPending) return;
+    showCampusPageLoader();
+    return () => hideCampusPageLoader();
+  }, [isPending]);
 
   useEffect(() => {
     const normalized = initialQuery.trim();
@@ -95,11 +101,6 @@ export function DirectorySearch({ initialQuery, isAdmin, status, sort, dir }: Di
           ) : null
         }
       />
-      {isPending ? (
-        <p className="mt-2 text-xs text-mut" role="status" aria-live="polite">
-          Updating results…
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { Badge, CampusDateStamp, formatCampusTime, richTextToPlain } from '@campuz360/ui';
+import Link from 'next/link';
+import { Badge, CampusDateStamp, CampusModuleIcon, formatCampusTime, richTextToPlain } from '@campuz360/ui';
 import {
   eventExcerpt,
   eventFillPercent,
@@ -12,9 +13,18 @@ import type { PulseEventCardData } from './EventCard';
 export const EventTitleCell = ({ event }: { event: PulseEventCardData }) => {
   const excerpt = eventExcerpt(richTextToPlain(event.description ?? ''), 90);
   return (
-    <div className="max-w-xs">
-      <p className="font-semibold text-ink">{event.title}</p>
-      {excerpt ? <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-mut">{excerpt}</p> : null}
+    <div className="flex min-w-56 max-w-md items-start gap-3">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark">
+        <CampusModuleIcon name="pulse" className="h-4 w-4" />
+      </span>
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">
+          <Link href={`/events/${event.id}`} className="hover:text-primary-dark">
+            {event.title}
+          </Link>
+        </p>
+        {excerpt ? <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-mut">{excerpt}</p> : null}
+      </div>
     </div>
   );
 };

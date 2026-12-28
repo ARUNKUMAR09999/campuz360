@@ -15,7 +15,17 @@ export { CampusToastForm } from './components/CampusToastForm';
 export { CampusFlashToasts } from './components/CampusFlashToasts';
 export { CampusCopyButton } from './components/CampusCopyButton';
 export { CampusConnectionToasts } from './components/CampusConnectionToasts';
-export { shouldShowCampusLoaderForClick } from './lib/campus-loader-nav';
+export {
+  campusLoaderKindForClick,
+  campusLoaderKindForHref,
+  shouldShowCampusLoaderForClick,
+  type CampusLoaderKind,
+} from './lib/campus-loader-nav';
+export {
+  hideCampusPageLoader,
+  showCampusPageLoader,
+  withCampusPageLoader,
+} from './lib/campus-loader-pending';
 export {
   campusOk,
   campusFail,

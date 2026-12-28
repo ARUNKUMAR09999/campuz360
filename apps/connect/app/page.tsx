@@ -32,6 +32,7 @@ import {
   richTextToPlain,
 } from '@campuz360/ui';
 import { publishAnnouncementAction } from './actions';
+import { AnnouncementTitleCell } from '../components/AnnouncementTitleCell';
 import {
   announcementAudienceLabel,
   announcementAudienceTone,
@@ -178,33 +179,24 @@ export default async function ConnectHome({
             { id: 'title', header: 'Title', sortable: true, sortHref: sortHref('title', 'asc'), sortDirection: sort === 'title' ? dir : false },
             { id: 'audience', header: 'Audience', sortable: true, sortHref: sortHref('audience', 'asc'), sortDirection: sort === 'audience' ? dir : false },
             { id: 'published', header: 'Published', sortable: true, sortHref: sortHref('published_at', 'desc'), sortDirection: sort === 'published_at' ? dir : false },
-            { id: 'content', header: 'Preview' },
           ]}
-          rows={announcements.map((announcement) => {
-            const plain = richTextToPlain(announcement.content ?? '');
-            const excerpt = announcementExcerpt(plain, 160);
-            return {
-              id: announcement.id,
-              cells: {
-                title: <p className="max-w-xs font-semibold text-ink">{announcement.title}</p>,
-                audience: (
-                  <Badge tone={announcementAudienceTone(announcement.audience)}>
-                    {announcementAudienceLabel(announcement.audience)}
-                  </Badge>
-                ),
-                published: <CampusDateStamp value={announcement.published_at} variant="compact" />,
-                content: (
-                  <p className="max-w-sm line-clamp-3 text-sm leading-relaxed text-ink/90">{excerpt || '—'}</p>
-                ),
-              },
-              sortValues: {
-                title: announcement.title,
-                audience: announcement.audience ?? 'all',
-                published: announcement.published_at,
-                content: plain,
-              },
-            };
-          })}
+          rows={announcements.map((announcement) => ({
+            id: announcement.id,
+            cells: {
+              title: <AnnouncementTitleCell title={announcement.title} content={announcement.content} />,
+              audience: (
+                <Badge tone={announcementAudienceTone(announcement.audience)}>
+                  {announcementAudienceLabel(announcement.audience)}
+                </Badge>
+              ),
+              published: <CampusDateStamp value={announcement.published_at} variant="compact" />,
+            },
+            sortValues: {
+              title: announcement.title,
+              audience: announcement.audience ?? 'all',
+              published: announcement.published_at,
+            },
+          }))}
         />
       )}
       <ListPagination pathname="/connect" page={page} pageSize={pageSize} totalCount={totalCount} params={listParams} noun="notices" />

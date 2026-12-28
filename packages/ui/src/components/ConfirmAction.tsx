@@ -1,8 +1,9 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import type { FormEvent, ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import type { CampusFormAction } from '../lib/campus-action';
+import { withCampusPageLoader } from '../lib/campus-loader-pending';
 import { submitCampusConfirm } from '../lib/campus-toast';
 import { Button } from './Button';
 import { DeleteDialogHeader } from './DeleteDialogHeader';
@@ -53,6 +54,7 @@ export const ConfirmAction = ({
   errorTitle = 'Could not complete this action',
 }: ConfirmActionProps) => {
   const danger = tone === 'danger';
+  const [open, setOpen] = useState(false);
 
   const syncFields = (form: HTMLFormElement) => {
     if (!fieldSources) return;
@@ -65,16 +67,19 @@ export const ConfirmAction = ({
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     syncFields(event.currentTarget);
-    void submitCampusConfirm(
-      event,
-      action,
-      { title: successTitle ?? `${confirmLabel} complete`, description: successDescription ?? subject },
-      { title: errorTitle, description: 'Please try again in a moment.' },
+    setOpen(false);
+    void withCampusPageLoader(() =>
+      submitCampusConfirm(
+        event,
+        action,
+        { title: successTitle ?? `${confirmLabel} complete`, description: successDescription ?? subject },
+        { title: errorTitle, description: 'Please try again in a moment.' },
+      ),
     );
   };
 
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <Button
           type="button"

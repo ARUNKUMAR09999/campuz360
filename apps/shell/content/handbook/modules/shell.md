@@ -29,7 +29,7 @@ flowchart LR
 | Concern | Location |
 | --- | --- |
 | Global layout, permission nav & footer | [`components/ShellLayout.tsx`](../components/ShellLayout.tsx), [`components/ShellFooter.tsx`](../components/ShellFooter.tsx) |
-| Campus circuit loader on first paint and route changes | [`app/layout.tsx`](../app/layout.tsx), [`app/loading.tsx`](../app/loading.tsx), shared `CampusLoaderGate` in `@campuz360/ui` |
+| Campus circuit loader on first paint, route changes, and in-page list actions | [`app/layout.tsx`](../app/layout.tsx), shared `CampusLoaderGate` in `@campuz360/ui` |
 | Dashboard desk and metrics | [`app/page.tsx`](../app/page.tsx) |
 | Handbook (Flowdown) | [`app/handbook/*`](../app/handbook), [`lib/handbook.ts`](../lib/handbook.ts) |
 | Cross-module search UI | [`app/search/page.tsx`](../app/search/page.tsx) |
@@ -76,7 +76,7 @@ Shell proxies module prefixes to remote origins (local ports by default):
 - The notifications bell opens a popover with the latest five Connect notifications. Show all opens `/connect/notifications`.
 - On desktop the sidebar can collapse to an icon rail. The choice is remembered in the browser, and the mobile layout still uses a full drawer.
 - The signed-in dashboard greets the user by profile name, then shows role-aware metrics, a needs-attention list, latest announcements, upcoming events, and personal leave, housing, registration, and community cards. Approvers see the Flow queue; residence staff see open maintenance. Signed-out visitors see the hero. The sidebar repeats platform links and permitted modules. The footer shows brand, campus service tiles for permitted modules, and account actions: Sign in when signed out, Profile and Notifications when signed in.
-- A branded campus-circuit loader covers first paint and in-app or cross-module navigation. Each remote mounts the same shared overlay from its root layout. Directory and inbox keep their own page skeletons.
+- A branded campus-circuit loader covers first paint and in-app or cross-module navigation. Search, filter, sort, pagination, and confirm actions keep the current page visible under a dim overlay. Each remote mounts the same shared overlay from its root layout.
 - Module pages enforce auth after sign-in.
 
 > [!STEPS] Typical session

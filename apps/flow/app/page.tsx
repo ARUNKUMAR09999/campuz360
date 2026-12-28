@@ -25,16 +25,14 @@ import {
   parseListView,
   parseSortColumn,
   parseSortDir,
-  formatCampusDate,
-  formatCampusDateRange,
-  formatCampusDateTime,
 } from '@campuz360/ui';
 import { submitLeaveAction } from './actions';
 import { LeaveRequestCard } from '../components/LeaveRequestCard';
+import { LeaveWindowCell } from '../components/LeaveWindowCell';
 import { MiniWorkflowDots } from '../components/MiniWorkflowDots';
 import { loadCampusInboxPreview } from '../lib/inbox-preview';
 import { flowNav } from '../lib/nav';
-import { buildPipelineSteps, leaveDayCount, statusLabel, statusTone } from '../lib/workflow';
+import { buildPipelineSteps, statusLabel, statusTone } from '../lib/workflow';
 
 const FLOW_SORTS = ['date_from', 'date_to', 'reason', 'status', 'created_at'] as const;
 
@@ -117,7 +115,7 @@ export default async function FlowHome({
         label="Leave requests view"
         leading={STATUS_FILTERS.map((value) => (
           <Button key={value || 'all'} asChild size="sm" variant={status === value || (!status && !value) ? 'primary' : 'outline'}>
-            <Link href={buildQueryHref('/flow', { ...listParams, status: value || undefined, page: 1 })}>{value || 'all'}</Link>
+            <a href={buildQueryHref('/flow', { ...listParams, status: value || undefined, page: 1 })}>{value || 'all'}</a>
           </Button>
         ))}
         actions={
@@ -166,20 +164,17 @@ export default async function FlowHome({
             { id: 'actions', header: 'Timeline' },
           ]}
           rows={requests.map((request) => {
-            const days = leaveDayCount(request.date_from, request.date_to);
             const pipeline = buildPipelineSteps(request, []);
             return {
               id: request.id,
               cells: {
                 leave: (
-                  <div>
-                    <p className="font-semibold text-ink">
-                      {formatCampusDateRange(request.date_from, request.date_to)}
-                    </p>
-                    <p className="mt-0.5 text-xs text-mut">
-                      {days} day{days === 1 ? '' : 's'} · submitted {formatCampusDateTime(request.created_at)}
-                    </p>
-                  </div>
+                  <LeaveWindowCell
+                    id={request.id}
+                    dateFrom={request.date_from}
+                    dateTo={request.date_to}
+                    createdAt={request.created_at}
+                  />
                 ),
                 reason: (
                   <Link href={`/requests/${request.id}`} className="font-medium text-primary-dark hover:underline">

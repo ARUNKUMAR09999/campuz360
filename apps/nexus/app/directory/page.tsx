@@ -12,6 +12,7 @@ import {
   sanitizeDirectoryRows,
 } from '../../lib/directory';
 import { DirectoryFilters } from './DirectoryFilters';
+import { DirectoryNameCell } from './DirectoryNameCell';
 import { DirectoryRowActions } from './DirectoryRowActions';
 import { loadCampusInboxPreview } from '../../lib/inbox-preview';
 import { nexusNav } from '../../lib/nav';
@@ -114,7 +115,7 @@ export default async function DirectoryPage({
           rows={profiles.map((profile) => ({
             id: profile.id,
             cells: {
-              name: <p className="font-semibold text-ink">{profile.display_name}</p>,
+              name: <DirectoryNameCell name={profile.display_name} />,
               email: profile.email ?? 'No email',
               status: !profile.is_active ? <Badge tone="warn">Suspended</Badge> : <Badge tone="success">Active</Badge>,
               actions: isAdmin ? (

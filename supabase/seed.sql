@@ -1,6 +1,8 @@
 -- Campuz360 demo seed. Idempotent: safe to re-run.
+-- Existing demo rows are skipped; missing rows are inserted.
 -- Does not delete existing Auth users or catalog rows.
--- Dummy login: demo01@campuz360.test … demo12@campuz360.test
+-- Run with: pnpm db:seed
+-- Dummy login: demo01@campuz360.test … demo22@campuz360.test
 -- Shared demo password: Campuz360Demo1!
 
 -- ---------------------------------------------------------------------------
@@ -61,11 +63,25 @@ from (
     ('11111111-1111-4111-8111-000000000009'::uuid, 'demo09@campuz360.test', 'Ines Costa'),
     ('11111111-1111-4111-8111-000000000010'::uuid, 'demo10@campuz360.test', 'Jamal Wright'),
     ('11111111-1111-4111-8111-000000000011'::uuid, 'demo11@campuz360.test', 'Kavya Iyer'),
-    ('11111111-1111-4111-8111-000000000012'::uuid, 'demo12@campuz360.test', 'Leo Martins')
+    ('11111111-1111-4111-8111-000000000012'::uuid, 'demo12@campuz360.test', 'Leo Martins'),
+    ('11111111-1111-4111-8111-000000000013'::uuid, 'demo13@campuz360.test', 'Maya Singh'),
+    ('11111111-1111-4111-8111-000000000014'::uuid, 'demo14@campuz360.test', 'Noah Berg'),
+    ('11111111-1111-4111-8111-000000000015'::uuid, 'demo15@campuz360.test', 'Omar Haddad'),
+    ('11111111-1111-4111-8111-000000000016'::uuid, 'demo16@campuz360.test', 'Priya Nair'),
+    ('11111111-1111-4111-8111-000000000017'::uuid, 'demo17@campuz360.test', 'Quinn Adler'),
+    ('11111111-1111-4111-8111-000000000018'::uuid, 'demo18@campuz360.test', 'Rosa Alvarez'),
+    ('11111111-1111-4111-8111-000000000019'::uuid, 'demo19@campuz360.test', 'Samir Khan'),
+    ('11111111-1111-4111-8111-000000000020'::uuid, 'demo20@campuz360.test', 'Tess Nguyen'),
+    ('11111111-1111-4111-8111-000000000021'::uuid, 'demo21@campuz360.test', 'Uma Krishnan'),
+    ('11111111-1111-4111-8111-000000000022'::uuid, 'demo22@campuz360.test', 'Victor Okada')
 ) as demo(id, email, display_name)
 where not exists (
-  select 1 from auth.users existing where existing.email = demo.email
-);
+  select 1
+  from auth.users existing
+  where existing.email = demo.email
+     or existing.id = demo.id
+)
+on conflict (id) do nothing;
 
 insert into auth.identities (
   id,
@@ -96,9 +112,10 @@ where u.email like 'demo%@campuz360.test'
   and not exists (
     select 1
     from auth.identities i
-    where i.user_id = u.id
-      and i.provider = 'email'
-  );
+    where (i.user_id = u.id and i.provider = 'email')
+       or (i.provider = 'email' and i.provider_id = u.id::text)
+  )
+on conflict do nothing;
 
 update public.profiles p
 set
@@ -120,10 +137,25 @@ join (
     ('demo09@campuz360.test', 'Ines Costa', '555-0109', true),
     ('demo10@campuz360.test', 'Jamal Wright', '555-0110', true),
     ('demo11@campuz360.test', 'Kavya Iyer', '555-0111', true),
-    ('demo12@campuz360.test', 'Leo Martins', '555-0112', false)
+    ('demo12@campuz360.test', 'Leo Martins', '555-0112', false),
+    ('demo13@campuz360.test', 'Maya Singh', '555-0113', true),
+    ('demo14@campuz360.test', 'Noah Berg', '555-0114', true),
+    ('demo15@campuz360.test', 'Omar Haddad', '555-0115', true),
+    ('demo16@campuz360.test', 'Priya Nair', '555-0116', true),
+    ('demo17@campuz360.test', 'Quinn Adler', '555-0117', true),
+    ('demo18@campuz360.test', 'Rosa Alvarez', '555-0118', true),
+    ('demo19@campuz360.test', 'Samir Khan', '555-0119', true),
+    ('demo20@campuz360.test', 'Tess Nguyen', '555-0120', true),
+    ('demo21@campuz360.test', 'Uma Krishnan', '555-0121', true),
+    ('demo22@campuz360.test', 'Victor Okada', '555-0122', true)
 ) as demo(email, display_name, phone, is_active)
   on demo.email = u.email
-where p.id = u.id;
+where p.id = u.id
+  and (
+    p.display_name is distinct from demo.display_name
+    or p.phone is distinct from demo.phone
+    or p.is_active is distinct from demo.is_active
+  );
 
 -- ---------------------------------------------------------------------------
 -- Nexus catalog, orgs, extra roles, memberships, audit
@@ -153,9 +185,25 @@ from (
     ('Photography Club', null),
     ('Student Council', null),
     ('Sports Office', null),
-    ('Library Services', null)
+    ('Library Services', null),
+    ('School of Arts', null),
+    ('Chess Club', null),
+    ('Hiking Club', null),
+    ('Jazz Ensemble', null),
+    ('Film Club', null),
+    ('Volunteer Office', null),
+    ('Career Center', null),
+    ('Health Clinic', null),
+    ('International Office', null),
+    ('Alumni Office', null)
 ) as extra(name, parent_name)
-left join public.org_units parent on parent.name = extra.parent_name
+left join lateral (
+  select ou.id
+  from public.org_units ou
+  where ou.name = extra.parent_name
+  order by ou.created_at
+  limit 1
+) as parent on true
 where not exists (
   select 1 from public.org_units existing where existing.name = extra.name
 );
@@ -171,7 +219,12 @@ from (
     ('demo05@campuz360.test', 'module_admin', 'residence'),
     ('demo06@campuz360.test', 'module_admin', 'pulse'),
     ('demo07@campuz360.test', 'demo_advisor', null),
-    ('demo08@campuz360.test', 'demo_club_lead', null)
+    ('demo08@campuz360.test', 'demo_club_lead', null),
+    ('demo13@campuz360.test', 'demo_registrar', null),
+    ('demo14@campuz360.test', 'demo_librarian', null),
+    ('demo15@campuz360.test', 'demo_event_host', null),
+    ('demo16@campuz360.test', 'demo_resident_assistant', null),
+    ('demo17@campuz360.test', 'demo_guest', null)
 ) as grant_row(email, role_key, module_scope)
 join auth.users u on u.email = grant_row.email
 join public.profiles p on p.id = u.id
@@ -183,7 +236,8 @@ where not exists (
     and existing.role_id = r.id
     and existing.org_unit_id is null
     and existing.module_scope is not distinct from grant_row.module_scope
-);
+)
+on conflict do nothing;
 
 insert into public.org_memberships (user_id, org_unit_id)
 select p.id, ou.id
@@ -200,11 +254,27 @@ from (
     ('demo09@campuz360.test', 'Library Services'),
     ('demo10@campuz360.test', 'School of Design'),
     ('demo11@campuz360.test', 'Robotics Club'),
-    ('demo12@campuz360.test', 'Housing Office')
+    ('demo12@campuz360.test', 'Housing Office'),
+    ('demo13@campuz360.test', 'Career Center'),
+    ('demo14@campuz360.test', 'Library Services'),
+    ('demo15@campuz360.test', 'Jazz Ensemble'),
+    ('demo16@campuz360.test', 'Housing Office'),
+    ('demo17@campuz360.test', 'International Office'),
+    ('demo18@campuz360.test', 'School of Arts'),
+    ('demo19@campuz360.test', 'Chess Club'),
+    ('demo20@campuz360.test', 'Health Clinic'),
+    ('demo21@campuz360.test', 'Volunteer Office'),
+    ('demo22@campuz360.test', 'Alumni Office')
 ) as membership(email, org_name)
 join auth.users u on u.email = membership.email
 join public.profiles p on p.id = u.id
-join public.org_units ou on ou.name = membership.org_name
+join lateral (
+  select ou.id
+  from public.org_units ou
+  where ou.name = membership.org_name
+  order by ou.created_at
+  limit 1
+) as ou on true
 on conflict (user_id, org_unit_id) do nothing;
 
 insert into public.audit_events (actor_id, target_id, action, meta)
@@ -222,7 +292,17 @@ from (
     ('demo01@campuz360.test', 'demo01@campuz360.test', 'role.grant', '{"role":"platform_admin"}'),
     ('demo01@campuz360.test', 'demo09@campuz360.test', 'org.member.add', '{"org":"Library Services"}'),
     ('demo01@campuz360.test', 'demo10@campuz360.test', 'org.member.add', '{"org":"School of Design"}'),
-    ('demo01@campuz360.test', 'demo11@campuz360.test', 'org.member.add', '{"org":"Robotics Club"}')
+    ('demo01@campuz360.test', 'demo11@campuz360.test', 'org.member.add', '{"org":"Robotics Club"}'),
+    ('demo01@campuz360.test', 'demo13@campuz360.test', 'role.grant', '{"role":"demo_registrar"}'),
+    ('demo01@campuz360.test', 'demo14@campuz360.test', 'role.grant', '{"role":"demo_librarian"}'),
+    ('demo01@campuz360.test', 'demo15@campuz360.test', 'role.grant', '{"role":"demo_event_host"}'),
+    ('demo01@campuz360.test', 'demo16@campuz360.test', 'role.grant', '{"role":"demo_resident_assistant"}'),
+    ('demo01@campuz360.test', 'demo17@campuz360.test', 'role.grant', '{"role":"demo_guest"}'),
+    ('demo01@campuz360.test', 'demo18@campuz360.test', 'org.member.add', '{"org":"School of Arts"}'),
+    ('demo01@campuz360.test', 'demo19@campuz360.test', 'org.member.add', '{"org":"Chess Club"}'),
+    ('demo01@campuz360.test', 'demo20@campuz360.test', 'org.member.add', '{"org":"Health Clinic"}'),
+    ('demo01@campuz360.test', 'demo21@campuz360.test', 'org.member.add', '{"org":"Volunteer Office"}'),
+    ('demo01@campuz360.test', 'demo22@campuz360.test', 'org.member.add', '{"org":"Alumni Office"}')
 ) as event(actor_email, target_email, action, meta)
 join auth.users actor_user on actor_user.email = event.actor_email
 join public.profiles actor on actor.id = actor_user.id
@@ -258,7 +338,17 @@ from (
     ('demo10@campuz360.test', '2026-03-23', '2026-03-25', 'Demo leave 09: exam preparation', 'pending', 'advisor'),
     ('demo11@campuz360.test', '2026-04-01', '2026-04-02', 'Demo leave 10: sports meet', 'completed', 'done'),
     ('demo02@campuz360.test', '2026-04-08', '2026-04-09', 'Demo leave 11: advisor offsite', 'pending', 'advisor'),
-    ('demo01@campuz360.test', '2026-04-15', '2026-04-16', 'Demo leave 12: admin workshop', 'advisor_approved', 'registrar')
+    ('demo01@campuz360.test', '2026-04-15', '2026-04-16', 'Demo leave 12: admin workshop', 'advisor_approved', 'registrar'),
+    ('demo13@campuz360.test', '2026-04-22', '2026-04-23', 'Demo leave 13: registrar training', 'pending', 'advisor'),
+    ('demo14@campuz360.test', '2026-04-27', '2026-04-28', 'Demo leave 14: library conference', 'advisor_approved', 'registrar'),
+    ('demo15@campuz360.test', '2026-05-04', '2026-05-05', 'Demo leave 15: event setup', 'completed', 'done'),
+    ('demo16@campuz360.test', '2026-05-11', '2026-05-12', 'Demo leave 16: residence duty swap', 'rejected', 'done'),
+    ('demo17@campuz360.test', '2026-05-18', '2026-05-19', 'Demo leave 17: visa appointment', 'pending', 'advisor'),
+    ('demo18@campuz360.test', '2026-05-25', '2026-05-26', 'Demo leave 18: studio critique', 'advisor_approved', 'registrar'),
+    ('demo19@campuz360.test', '2026-06-01', '2026-06-02', 'Demo leave 19: chess open', 'completed', 'done'),
+    ('demo20@campuz360.test', '2026-06-08', '2026-06-09', 'Demo leave 20: clinic volunteer', 'pending', 'advisor'),
+    ('demo21@campuz360.test', '2026-06-15', '2026-06-16', 'Demo leave 21: service trip', 'rejected', 'done'),
+    ('demo22@campuz360.test', '2026-06-22', '2026-06-23', 'Demo leave 22: alumni panel', 'completed', 'done')
 ) as req(email, date_from, date_to, reason, status, current_stage)
 join auth.users u on u.email = req.email
 join public.profiles p on p.id = u.id
@@ -292,7 +382,17 @@ join (
     ('Demo leave 08: incomplete documents', 'reject', 'advisor', 'Demo advisor rejected'),
     ('Demo leave 10: sports meet', 'approve', 'advisor', 'Demo advisor approved'),
     ('Demo leave 10: sports meet', 'approve', 'registrar', 'Demo registrar approved'),
-    ('Demo leave 12: admin workshop', 'approve', 'advisor', 'Demo advisor approved')
+    ('Demo leave 12: admin workshop', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 14: library conference', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 15: event setup', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 15: event setup', 'approve', 'registrar', 'Demo registrar approved'),
+    ('Demo leave 16: residence duty swap', 'reject', 'advisor', 'Demo advisor rejected'),
+    ('Demo leave 18: studio critique', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 19: chess open', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 19: chess open', 'approve', 'registrar', 'Demo registrar approved'),
+    ('Demo leave 21: service trip', 'reject', 'advisor', 'Demo advisor rejected'),
+    ('Demo leave 22: alumni panel', 'approve', 'advisor', 'Demo advisor approved'),
+    ('Demo leave 22: alumni panel', 'approve', 'registrar', 'Demo registrar approved')
 ) as ev(reason, action, stage, comment)
   on ev.reason = r.reason
 join auth.users approver_user on approver_user.email = 'demo02@campuz360.test'
@@ -324,7 +424,17 @@ from (
     ('Demo announcement 09: Facilities update', 'Building B water will be off Sunday.', 'all'),
     ('Demo announcement 10: Research seminar', 'Faculty research seminar on Thursday.', 'staff'),
     ('Demo announcement 11: Shuttle change', 'Evening shuttle now leaves at 21:30.', 'all'),
-    ('Demo announcement 12: Career fair', 'Career fair registration is open.', 'students')
+    ('Demo announcement 12: Career fair', 'Career fair registration is open.', 'students'),
+    ('Demo announcement 13: Studio hours', 'The art studio stays open until 21:00.', 'students'),
+    ('Demo announcement 14: Staff parking', 'Staff parking permits renew next week.', 'staff'),
+    ('Demo announcement 15: Blood drive', 'The blood drive is in the student center.', 'all'),
+    ('Demo announcement 16: Thesis deadline', 'Thesis uploads close on Friday.', 'students'),
+    ('Demo announcement 17: Payroll workshop', 'Payroll workshop is Wednesday at 10:00.', 'staff'),
+    ('Demo announcement 18: Lost and found', 'Collect lost items from reception.', 'all'),
+    ('Demo announcement 19: Internship board', 'New internship listings are posted.', 'students'),
+    ('Demo announcement 20: Faculty meeting', 'Faculty meeting is Thursday at 15:00.', 'staff'),
+    ('Demo announcement 21: Weather notice', 'Outdoor sports move indoors if it rains.', 'all'),
+    ('Demo announcement 22: Graduation rehearsal', 'Graduation rehearsal attendance is required.', 'students')
 ) as ann(title, content, audience)
 join auth.users u on u.email = 'demo03@campuz360.test'
 join public.profiles p on p.id = u.id
@@ -347,7 +457,17 @@ from (
     ('demo09@campuz360.test', 'Demo notice 09', 'Club fair starts at noon.', '/connect', 'announcements', false),
     ('demo10@campuz360.test', 'Demo notice 10', 'You were waitlisted for a workshop.', '/pulse', 'events', false),
     ('demo11@campuz360.test', 'Demo notice 11', 'Your leave was approved.', '/flow', 'workflow', true),
-    ('demo12@campuz360.test', 'Demo notice 12', 'Account access is paused.', '/nexus', 'system', false)
+    ('demo12@campuz360.test', 'Demo notice 12', 'Account access is paused.', '/nexus', 'system', false),
+    ('demo13@campuz360.test', 'Demo notice 13', 'Registrar training leave is waiting.', '/flow', 'workflow', false),
+    ('demo14@campuz360.test', 'Demo notice 14', 'A library conference request was updated.', '/flow', 'workflow', true),
+    ('demo15@campuz360.test', 'Demo notice 15', 'Your event setup leave was approved.', '/flow', 'workflow', true),
+    ('demo16@campuz360.test', 'Demo notice 16', 'A housing ticket needs a follow-up.', '/residence/maintenance', 'system', false),
+    ('demo17@campuz360.test', 'Demo notice 17', 'International office hours are posted.', '/connect', 'announcements', false),
+    ('demo18@campuz360.test', 'Demo notice 18', 'Studio critique starts at 14:00.', '/pulse', 'events', false),
+    ('demo19@campuz360.test', 'Demo notice 19', 'Chess open registration is open.', '/pulse', 'events', false),
+    ('demo20@campuz360.test', 'Demo notice 20', 'Clinic volunteer briefing is tomorrow.', '/connect', 'announcements', false),
+    ('demo21@campuz360.test', 'Demo notice 21', 'Your service trip leave was declined.', '/flow', 'workflow', true),
+    ('demo22@campuz360.test', 'Demo notice 22', 'Alumni panel leave was approved.', '/flow', 'workflow', true)
 ) as note(email, title, message, link, category, is_read)
 join auth.users u on u.email = note.email
 join public.profiles p on p.id = u.id
@@ -388,7 +508,17 @@ from (
     ('demo09@campuz360.test', false, true, false, true, true, true),
     ('demo10@campuz360.test', true, false, true, true, true, false),
     ('demo11@campuz360.test', true, true, true, true, true, true),
-    ('demo12@campuz360.test', false, false, false, true, true, true)
+    ('demo12@campuz360.test', false, false, false, true, true, true),
+    ('demo13@campuz360.test', true, true, false, true, true, true),
+    ('demo14@campuz360.test', true, false, true, true, true, true),
+    ('demo15@campuz360.test', false, true, true, true, true, true),
+    ('demo16@campuz360.test', true, true, true, false, true, true),
+    ('demo17@campuz360.test', true, true, true, true, false, true),
+    ('demo18@campuz360.test', false, true, false, true, true, true),
+    ('demo19@campuz360.test', true, false, true, true, true, false),
+    ('demo20@campuz360.test', true, true, true, true, true, true),
+    ('demo21@campuz360.test', false, false, true, true, true, true),
+    ('demo22@campuz360.test', true, true, true, true, true, true)
 ) as pref(
   email,
   email_workflow,
@@ -419,7 +549,17 @@ from (
     ('Demo Community 07: Coding Lab', 'Private project studio.', true, 'demo04@campuz360.test'),
     ('Demo Community 08: Film Club', 'Private screening circle.', true, 'demo08@campuz360.test'),
     ('Demo Community 09: Volunteer Hub', 'Service project coordination.', false, 'demo01@campuz360.test'),
-    ('Demo Community 10: Design Guild', 'Portfolio reviews.', false, 'demo10@campuz360.test')
+    ('Demo Community 10: Design Guild', 'Portfolio reviews.', false, 'demo10@campuz360.test'),
+    ('Demo Community 11: Cooking Club', 'Shared campus recipes and potlucks.', false, 'demo13@campuz360.test'),
+    ('Demo Community 12: Astronomy', 'Night-sky viewing sessions.', false, 'demo14@campuz360.test'),
+    ('Demo Community 13: Theater', 'Campus plays and rehearsals.', false, 'demo15@campuz360.test'),
+    ('Demo Community 14: Cycling', 'Group rides around campus.', false, 'demo16@campuz360.test'),
+    ('Demo Community 15: Poetry', 'Open-mic and writing circle.', false, 'demo17@campuz360.test'),
+    ('Demo Community 16: Makerspace', 'Private workshop for hardware builds.', true, 'demo18@campuz360.test'),
+    ('Demo Community 17: Language Exchange', 'Practice partners for new languages.', false, 'demo19@campuz360.test'),
+    ('Demo Community 18: Board Games', 'Weekly tabletop nights.', false, 'demo20@campuz360.test'),
+    ('Demo Community 19: Sustainability', 'Campus green projects.', false, 'demo21@campuz360.test'),
+    ('Demo Community 20: Alumni Mentors', 'Private mentor matching circle.', true, 'demo22@campuz360.test')
 ) as comm(name, description, is_private, creator_email)
 join auth.users u on u.email = comm.creator_email
 join public.profiles p on p.id = u.id
@@ -444,7 +584,21 @@ from (
     ('Demo Community 08: Film Club', 'demo08@campuz360.test', 'moderator', 'active'),
     ('Demo Community 09: Volunteer Hub', 'demo01@campuz360.test', 'moderator', 'active'),
     ('Demo Community 10: Design Guild', 'demo10@campuz360.test', 'moderator', 'active'),
-    ('Demo Community 10: Design Guild', 'demo03@campuz360.test', 'member', 'rejected')
+    ('Demo Community 10: Design Guild', 'demo03@campuz360.test', 'member', 'rejected'),
+    ('Demo Community 11: Cooking Club', 'demo13@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 11: Cooking Club', 'demo18@campuz360.test', 'member', 'active'),
+    ('Demo Community 12: Astronomy', 'demo14@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 13: Theater', 'demo15@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 14: Cycling', 'demo16@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 14: Cycling', 'demo19@campuz360.test', 'member', 'pending'),
+    ('Demo Community 15: Poetry', 'demo17@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 16: Makerspace', 'demo18@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 16: Makerspace', 'demo13@campuz360.test', 'member', 'pending'),
+    ('Demo Community 17: Language Exchange', 'demo19@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 18: Board Games', 'demo20@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 19: Sustainability', 'demo21@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 20: Alumni Mentors', 'demo22@campuz360.test', 'moderator', 'active'),
+    ('Demo Community 20: Alumni Mentors', 'demo17@campuz360.test', 'member', 'rejected')
 ) as mem(community_name, email, role, status)
 join public.sphere_communities c on c.name = mem.community_name
 join auth.users u on u.email = mem.email
@@ -464,7 +618,17 @@ from (
     ('Demo Community 07: Coding Lab', 'demo04@campuz360.test', 'Demo post 07', 'Private lab sprint starts Monday.'),
     ('Demo Community 08: Film Club', 'demo08@campuz360.test', 'Demo post 08', 'This week we watch a campus short.'),
     ('Demo Community 09: Volunteer Hub', 'demo01@campuz360.test', 'Demo post 09', 'Food drive packing on Saturday.'),
-    ('Demo Community 10: Design Guild', 'demo10@campuz360.test', 'Demo post 10', 'Bring one portfolio piece.')
+    ('Demo Community 10: Design Guild', 'demo10@campuz360.test', 'Demo post 10', 'Bring one portfolio piece.'),
+    ('Demo Community 11: Cooking Club', 'demo13@campuz360.test', 'Demo post 11', 'Potluck signup is open.'),
+    ('Demo Community 12: Astronomy', 'demo14@campuz360.test', 'Demo post 12', 'Telescope night is Thursday.'),
+    ('Demo Community 13: Theater', 'demo15@campuz360.test', 'Demo post 13', 'Auditions start after class.'),
+    ('Demo Community 14: Cycling', 'demo16@campuz360.test', 'Demo post 14', 'Meet at the north gate at 07:00.'),
+    ('Demo Community 15: Poetry', 'demo17@campuz360.test', 'Demo post 15', 'Bring one original poem.'),
+    ('Demo Community 16: Makerspace', 'demo18@campuz360.test', 'Demo post 16', 'Private bench time is booked.'),
+    ('Demo Community 17: Language Exchange', 'demo19@campuz360.test', 'Demo post 17', 'Spanish table meets at noon.'),
+    ('Demo Community 18: Board Games', 'demo20@campuz360.test', 'Demo post 18', 'Bring a favorite strategy game.'),
+    ('Demo Community 19: Sustainability', 'demo21@campuz360.test', 'Demo post 19', 'Campus cleanup starts Saturday.'),
+    ('Demo Community 20: Alumni Mentors', 'demo22@campuz360.test', 'Demo post 20', 'Mentor matching notes stay private.')
 ) as post(community_name, email, title, body)
 join public.sphere_communities c on c.name = post.community_name
 join auth.users u on u.email = post.email
@@ -489,7 +653,17 @@ from (
     ('Demo post 07', 'demo02@campuz360.test', 'Demo comment 07: Requesting lab access.'),
     ('Demo post 08', 'demo07@campuz360.test', 'Demo comment 08: Saving a seat.'),
     ('Demo post 09', 'demo05@campuz360.test', 'Demo comment 09: Housing can donate boxes.'),
-    ('Demo post 10', 'demo03@campuz360.test', 'Demo comment 10: Happy to review layouts.')
+    ('Demo post 10', 'demo03@campuz360.test', 'Demo comment 10: Happy to review layouts.'),
+    ('Demo post 11', 'demo18@campuz360.test', 'Demo comment 11: I can bring dessert.'),
+    ('Demo post 12', 'demo19@campuz360.test', 'Demo comment 12: Saving a spot by the lawn.'),
+    ('Demo post 13', 'demo20@campuz360.test', 'Demo comment 13: I will help with lights.'),
+    ('Demo post 14', 'demo21@campuz360.test', 'Demo comment 14: Count me in for the ride.'),
+    ('Demo post 15', 'demo22@campuz360.test', 'Demo comment 15: Looking forward to the reading.'),
+    ('Demo post 16', 'demo13@campuz360.test', 'Demo comment 16: Requesting makerspace access.'),
+    ('Demo post 17', 'demo14@campuz360.test', 'Demo comment 17: I can host the French table.'),
+    ('Demo post 18', 'demo15@campuz360.test', 'Demo comment 18: I will bring Catan.'),
+    ('Demo post 19', 'demo16@campuz360.test', 'Demo comment 19: Housing can lend gloves.'),
+    ('Demo post 20', 'demo17@campuz360.test', 'Demo comment 20: Requesting a mentor match.')
 ) as comment(post_title, email, body)
 join public.sphere_posts post on post.title = comment.post_title
 join auth.users u on u.email = comment.email
@@ -514,7 +688,17 @@ from (
     ('Demo post 07', 'demo09@campuz360.test', 'Demo report 07: leaked private notes'),
     ('Demo post 08', 'demo10@campuz360.test', 'Demo report 08: spoiler dump'),
     ('Demo post 09', 'demo11@campuz360.test', 'Demo report 09: unrelated solicitation'),
-    ('Demo post 10', 'demo04@campuz360.test', 'Demo report 10: stolen artwork')
+    ('Demo post 10', 'demo04@campuz360.test', 'Demo report 10: stolen artwork'),
+    ('Demo post 11', 'demo14@campuz360.test', 'Demo report 11: off-topic flyer'),
+    ('Demo post 12', 'demo15@campuz360.test', 'Demo report 12: repeated spam'),
+    ('Demo post 13', 'demo16@campuz360.test', 'Demo report 13: copyright concern'),
+    ('Demo post 14', 'demo17@campuz360.test', 'Demo report 14: unsafe meetup'),
+    ('Demo post 15', 'demo18@campuz360.test', 'Demo report 15: misleading event'),
+    ('Demo post 16', 'demo19@campuz360.test', 'Demo report 16: leaked private notes'),
+    ('Demo post 17', 'demo20@campuz360.test', 'Demo report 17: harassment'),
+    ('Demo post 18', 'demo21@campuz360.test', 'Demo report 18: duplicate post'),
+    ('Demo post 19', 'demo22@campuz360.test', 'Demo report 19: unrelated solicitation'),
+    ('Demo post 20', 'demo13@campuz360.test', 'Demo report 20: private data leak')
 ) as report(post_title, email, reason)
 join public.sphere_posts post on post.title = report.post_title
 join auth.users u on u.email = report.email
@@ -543,7 +727,17 @@ from (
     ('Demo Hall 07'),
     ('Demo Hall 08'),
     ('Demo Hall 09'),
-    ('Demo Hall 10')
+    ('Demo Hall 10'),
+    ('Demo Hall 11'),
+    ('Demo Hall 12'),
+    ('Demo Hall 13'),
+    ('Demo Hall 14'),
+    ('Demo Hall 15'),
+    ('Demo Hall 16'),
+    ('Demo Hall 17'),
+    ('Demo Hall 18'),
+    ('Demo Hall 19'),
+    ('Demo Hall 20')
 ) as building(name)
 on conflict (name) do nothing;
 
@@ -562,7 +756,19 @@ from (
     ('Demo Hall 09', '109', 1, 'occupied'),
     ('Demo Hall 10', '110', 1, 'occupied'),
     ('Demo Hall 01', '201', 1, 'available'),
-    ('Demo Hall 02', '202', 1, 'available')
+    ('Demo Hall 02', '202', 1, 'available'),
+    ('Demo Hall 11', '111', 1, 'occupied'),
+    ('Demo Hall 12', '112', 1, 'occupied'),
+    ('Demo Hall 13', '113', 1, 'occupied'),
+    ('Demo Hall 14', '114', 1, 'occupied'),
+    ('Demo Hall 15', '115', 1, 'occupied'),
+    ('Demo Hall 16', '116', 1, 'occupied'),
+    ('Demo Hall 17', '117', 1, 'available'),
+    ('Demo Hall 18', '118', 2, 'available'),
+    ('Demo Hall 19', '119', 1, 'maintenance'),
+    ('Demo Hall 20', '120', 1, 'occupied'),
+    ('Demo Hall 11', '211', 1, 'occupied'),
+    ('Demo Hall 12', '212', 1, 'occupied')
 ) as room(building_name, room_number, capacity, status)
 join public.residence_buildings b on b.name = room.building_name
 on conflict (building_id, room_number) do nothing;
@@ -583,7 +789,17 @@ from (
     ('Demo Hall 09', '109', 'demo08@campuz360.test'),
     ('Demo Hall 10', '110', 'demo09@campuz360.test'),
     ('Demo Hall 01', '201', 'demo10@campuz360.test'),
-    ('Demo Hall 02', '202', 'demo11@campuz360.test')
+    ('Demo Hall 02', '202', 'demo11@campuz360.test'),
+    ('Demo Hall 11', '111', 'demo13@campuz360.test'),
+    ('Demo Hall 12', '112', 'demo14@campuz360.test'),
+    ('Demo Hall 13', '113', 'demo15@campuz360.test'),
+    ('Demo Hall 14', '114', 'demo16@campuz360.test'),
+    ('Demo Hall 15', '115', 'demo17@campuz360.test'),
+    ('Demo Hall 16', '116', 'demo18@campuz360.test'),
+    ('Demo Hall 18', '118', 'demo19@campuz360.test'),
+    ('Demo Hall 20', '120', 'demo20@campuz360.test'),
+    ('Demo Hall 11', '211', 'demo21@campuz360.test'),
+    ('Demo Hall 12', '212', 'demo22@campuz360.test')
 ) as alloc(building_name, room_number, email)
 join public.residence_buildings b on b.name = alloc.building_name
 join public.residence_rooms r on r.building_id = b.id and r.room_number = alloc.room_number
@@ -612,7 +828,17 @@ from (
     ('demo07@campuz360.test', 'Demo Hall 08', '108', 'Demo ticket 07: broken shelf', 'Closet shelf collapsed.', 'Demo Hall 08 / 108', 'open', null),
     ('demo08@campuz360.test', 'Demo Hall 09', '109', 'Demo ticket 08: AC remote', 'Remote is unresponsive.', 'Demo Hall 09 / 109', 'in_progress', null),
     ('demo09@campuz360.test', 'Demo Hall 10', '110', 'Demo ticket 09: paint peel', 'Wall paint is peeling.', 'Demo Hall 10 / 110', 'closed', now() - interval '4 days'),
-    ('demo10@campuz360.test', 'Demo Hall 01', '201', 'Demo ticket 10: wifi drop', 'Wifi drops in the evening.', 'Demo Hall 01 / 201', 'open', null)
+    ('demo10@campuz360.test', 'Demo Hall 01', '201', 'Demo ticket 10: wifi drop', 'Wifi drops in the evening.', 'Demo Hall 01 / 201', 'open', null),
+    ('demo13@campuz360.test', 'Demo Hall 11', '111', 'Demo ticket 11: stuck drawer', 'Desk drawer will not open.', 'Demo Hall 11 / 111', 'open', null),
+    ('demo14@campuz360.test', 'Demo Hall 12', '112', 'Demo ticket 12: noisy fridge', 'Mini fridge rattles overnight.', 'Demo Hall 12 / 112', 'in_progress', null),
+    ('demo15@campuz360.test', 'Demo Hall 13', '113', 'Demo ticket 13: cracked tile', 'Bathroom tile is cracked.', 'Demo Hall 13 / 113', 'closed', now() - interval '3 days'),
+    ('demo16@campuz360.test', 'Demo Hall 14', '114', 'Demo ticket 14: blind cord', 'Window blind cord is snapped.', 'Demo Hall 14 / 114', 'open', null),
+    ('demo17@campuz360.test', 'Demo Hall 15', '115', 'Demo ticket 15: hot water', 'Tap stays lukewarm.', 'Demo Hall 15 / 115', 'in_progress', null),
+    ('demo18@campuz360.test', 'Demo Hall 16', '116', 'Demo ticket 16: outlet spark', 'Desk outlet sparked once.', 'Demo Hall 16 / 116', 'closed', now() - interval '5 days'),
+    ('demo19@campuz360.test', 'Demo Hall 18', '118', 'Demo ticket 17: bunk ladder', 'Ladder feels loose.', 'Demo Hall 18 / 118', 'open', null),
+    ('demo20@campuz360.test', 'Demo Hall 20', '120', 'Demo ticket 18: mold smell', 'Closet smells musty.', 'Demo Hall 20 / 120', 'in_progress', null),
+    ('demo21@campuz360.test', 'Demo Hall 11', '211', 'Demo ticket 19: curtain rail', 'Curtain rail came off the wall.', 'Demo Hall 11 / 211', 'closed', now() - interval '1 day'),
+    ('demo22@campuz360.test', 'Demo Hall 12', '212', 'Demo ticket 20: smoke alarm', 'Alarm chirps every hour.', 'Demo Hall 12 / 212', 'open', null)
 ) as ticket(email, building_name, room_number, title, description, location, status, closed_at)
 join auth.users u on u.email = ticket.email
 join public.profiles p on p.id = u.id
@@ -635,7 +861,17 @@ from (
     ('Demo Hall 07', 'Demo housing alert 07', 'Floor 107 remains closed for repairs.'),
     ('Demo Hall 08', 'Demo housing alert 08', 'Common room booking is open.'),
     ('Demo Hall 09', 'Demo housing alert 09', 'Recycling pickup moved to Monday.'),
-    ('Demo Hall 10', 'Demo housing alert 10', 'Guest policy reminder for exam week.')
+    ('Demo Hall 10', 'Demo housing alert 10', 'Guest policy reminder for exam week.'),
+    ('Demo Hall 11', 'Demo housing alert 11', 'Kitchen closes at 23:00 this week.'),
+    ('Demo Hall 12', 'Demo housing alert 12', 'Hall meeting is Tuesday evening.'),
+    ('Demo Hall 13', 'Demo housing alert 13', 'Elevator inspection on Wednesday.'),
+    ('Demo Hall 14', 'Demo housing alert 14', 'Study lounge booking is open.'),
+    ('Demo Hall 15', 'Demo housing alert 15', 'Water pressure test on Friday.'),
+    ('Demo Hall 16', 'Demo housing alert 16', 'Mailroom hours changed this week.'),
+    ('Demo Hall 17', 'Demo housing alert 17', 'Room 117 is ready for allocation.'),
+    ('Demo Hall 18', 'Demo housing alert 18', 'Shared room cleaning roster is posted.'),
+    ('Demo Hall 19', 'Demo housing alert 19', 'Room 119 remains closed for repairs.'),
+    ('Demo Hall 20', 'Demo housing alert 20', 'Quiet hours reminder for midterms.')
 ) as notice(building_name, title, content)
 join public.residence_buildings b on b.name = notice.building_name
 join auth.users u on u.email = 'demo05@campuz360.test'
@@ -657,7 +893,17 @@ from (
     ('demo07@campuz360.test', 'Demo room change 07: heating issue', 'pending'),
     ('demo08@campuz360.test', 'Demo room change 08: larger desk', 'rejected'),
     ('demo09@campuz360.test', 'Demo room change 09: ground floor', 'approved'),
-    ('demo10@campuz360.test', 'Demo room change 10: club proximity', 'pending')
+    ('demo10@campuz360.test', 'Demo room change 10: club proximity', 'pending'),
+    ('demo13@campuz360.test', 'Demo room change 11: nearer to career center', 'pending'),
+    ('demo14@campuz360.test', 'Demo room change 12: quieter study room', 'approved'),
+    ('demo15@campuz360.test', 'Demo room change 13: rehearsal storage', 'rejected'),
+    ('demo16@campuz360.test', 'Demo room change 14: bike storage', 'pending'),
+    ('demo17@campuz360.test', 'Demo room change 15: guest access', 'pending'),
+    ('demo18@campuz360.test', 'Demo room change 16: north light', 'approved'),
+    ('demo19@campuz360.test', 'Demo room change 17: single room', 'rejected'),
+    ('demo20@campuz360.test', 'Demo room change 18: clinic proximity', 'pending'),
+    ('demo21@campuz360.test', 'Demo room change 19: volunteer office', 'approved'),
+    ('demo22@campuz360.test', 'Demo room change 20: alumni visits', 'pending')
 ) as req(email, reason, status)
 join auth.users u on u.email = req.email
 join public.profiles p on p.id = u.id
@@ -684,7 +930,17 @@ from (
     ('demo06@campuz360.test', 'Demo event 07: Chess Open', 'Campus chess tournament.', 'Library Hall', '2027-01-21 18:00:00+05:30', '2027-01-21 21:00:00+05:30', 16),
     ('demo06@campuz360.test', 'Demo event 08: Volunteer Day', 'Community service briefing.', 'Student Center', '2027-01-24 10:00:00+05:30', '2027-01-24 14:00:00+05:30', 50),
     ('demo06@campuz360.test', 'Demo event 09: Film Screening', 'Short film night.', 'Cinema Room', '2027-01-27 19:30:00+05:30', '2027-01-27 22:00:00+05:30', 8),
-    ('demo06@campuz360.test', 'Demo event 10: Research Mixer', 'Lab introductions for new students.', 'Science Atrium', '2027-02-02 16:00:00+05:30', '2027-02-02 18:00:00+05:30', 35)
+    ('demo06@campuz360.test', 'Demo event 10: Research Mixer', 'Lab introductions for new students.', 'Science Atrium', '2027-02-02 16:00:00+05:30', '2027-02-02 18:00:00+05:30', 35),
+    ('demo15@campuz360.test', 'Demo event 11: Cooking Night', 'Shared campus recipes and tasting.', 'Hall Kitchen', '2027-02-05 18:00:00+05:30', '2027-02-05 20:00:00+05:30', 24),
+    ('demo15@campuz360.test', 'Demo event 12: Star Party', 'Telescope viewing on the lawn.', 'North Lawn', '2027-02-08 20:00:00+05:30', '2027-02-08 22:00:00+05:30', 40),
+    ('demo15@campuz360.test', 'Demo event 13: Theater Night', 'Student one-act performances.', 'Black Box', '2027-02-11 19:00:00+05:30', '2027-02-11 21:30:00+05:30', 60),
+    ('demo15@campuz360.test', 'Demo event 14: Campus Ride', 'Group cycle around the ring road.', 'North Gate', '2027-02-14 07:00:00+05:30', '2027-02-14 09:00:00+05:30', 20),
+    ('demo15@campuz360.test', 'Demo event 15: Poetry Open Mic', 'Student readings and discussion.', 'Library Hall', '2027-02-17 18:30:00+05:30', '2027-02-17 20:30:00+05:30', 30),
+    ('demo15@campuz360.test', 'Demo event 16: Maker Demo', 'Hardware prototypes and walkthroughs.', 'Makerspace', '2027-02-20 14:00:00+05:30', '2027-02-20 17:00:00+05:30', 18),
+    ('demo15@campuz360.test', 'Demo event 17: Language Cafe', 'Conversation tables for new speakers.', 'Student Center', '2027-02-23 12:00:00+05:30', '2027-02-23 14:00:00+05:30', 28),
+    ('demo15@campuz360.test', 'Demo event 18: Board Game Night', 'Strategy games and snacks.', 'Common Room', '2027-02-26 18:00:00+05:30', '2027-02-26 21:00:00+05:30', 16),
+    ('demo15@campuz360.test', 'Demo event 19: Cleanup Drive', 'Campus sustainability clean-up.', 'South Quad', '2027-03-01 09:00:00+05:30', '2027-03-01 12:00:00+05:30', 45),
+    ('demo15@campuz360.test', 'Demo event 20: Alumni Mentors', 'Mentor matching for final-year students.', 'Career Center', '2027-03-04 16:00:00+05:30', '2027-03-04 18:00:00+05:30', 22)
 ) as ev(email, title, description, location, starts_at, ends_at, capacity)
 join auth.users u on u.email = ev.email
 join public.profiles p on p.id = u.id
@@ -707,7 +963,17 @@ from (
     ('Demo event 08: Volunteer Day', 'demo01@campuz360.test', 'registered'),
     ('Demo event 09: Film Screening', 'demo07@campuz360.test', 'waitlisted'),
     ('Demo event 09: Film Screening', 'demo10@campuz360.test', 'registered'),
-    ('Demo event 10: Research Mixer', 'demo02@campuz360.test', 'attended')
+    ('Demo event 10: Research Mixer', 'demo02@campuz360.test', 'attended'),
+    ('Demo event 11: Cooking Night', 'demo13@campuz360.test', 'registered'),
+    ('Demo event 12: Star Party', 'demo14@campuz360.test', 'registered'),
+    ('Demo event 13: Theater Night', 'demo15@campuz360.test', 'attended'),
+    ('Demo event 14: Campus Ride', 'demo16@campuz360.test', 'registered'),
+    ('Demo event 15: Poetry Open Mic', 'demo17@campuz360.test', 'waitlisted'),
+    ('Demo event 16: Maker Demo', 'demo18@campuz360.test', 'registered'),
+    ('Demo event 17: Language Cafe', 'demo19@campuz360.test', 'cancelled'),
+    ('Demo event 18: Board Game Night', 'demo20@campuz360.test', 'registered'),
+    ('Demo event 19: Cleanup Drive', 'demo21@campuz360.test', 'registered'),
+    ('Demo event 20: Alumni Mentors', 'demo22@campuz360.test', 'attended')
 ) as reg(event_title, email, status)
 join public.pulse_events e on e.title = reg.event_title
 join auth.users u on u.email = reg.email
