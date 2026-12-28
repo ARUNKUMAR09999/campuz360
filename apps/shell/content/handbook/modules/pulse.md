@@ -68,6 +68,10 @@ pnpm --filter @campuz360/pulse dev   # http://localhost:3006/pulse
 # via Shell: http://localhost:3000/pulse
 ```
 
+## Toast feedback
+
+Creating an event, registering, waitlisting, cancelling, updating location, and marking attendance toast the result. Waitlist uses a warning toast. Event detail can copy the campus event link.
+
 ## Must not
 
 > [!CAUTION] Boundaries

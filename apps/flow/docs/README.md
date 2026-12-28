@@ -66,6 +66,10 @@ pnpm --filter @campuz360/flow dev   # http://localhost:3002/flow
 # via Shell: http://localhost:3000/flow
 ```
 
+## Toast feedback
+
+Submitting leave, approving, and rejecting show a promise toast with success or retry on failure.
+
 ## Must not
 
 > [!CAUTION] Boundaries

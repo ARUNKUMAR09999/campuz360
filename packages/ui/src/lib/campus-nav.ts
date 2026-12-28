@@ -1,19 +1,23 @@
+import type { CampusModuleId } from '../components/CampusModuleIcon';
+
 export const CAMPUS_SIDEBAR_COLLAPSED_KEY = 'campuz360.shell.sidebarCollapsed';
 
 export interface CampusModuleLink {
+  id: CampusModuleId;
   path: string;
   name: string;
   emoji: string;
   permission: string;
+  description: string;
 }
 
 export const CAMPUS_MODULES: CampusModuleLink[] = [
-  { path: '/nexus', name: 'Nexus', emoji: '🔐', permission: 'nexus.access' },
-  { path: '/flow', name: 'Flow', emoji: '🔄', permission: 'flow.access' },
-  { path: '/connect', name: 'Connect', emoji: '📣', permission: 'connect.access' },
-  { path: '/sphere', name: 'Sphere', emoji: '🌐', permission: 'sphere.access' },
-  { path: '/residence', name: 'Residence', emoji: '🏠', permission: 'residence.access' },
-  { path: '/pulse', name: 'Pulse', emoji: '🎟️', permission: 'pulse.access' },
+  { id: 'nexus', path: '/nexus', name: 'Nexus', emoji: '🔐', permission: 'nexus.access', description: 'Identity, profiles, and directory' },
+  { id: 'flow', path: '/flow', name: 'Flow', emoji: '🔄', permission: 'flow.access', description: 'Leave requests and approvals' },
+  { id: 'connect', path: '/connect', name: 'Connect', emoji: '📣', permission: 'connect.access', description: 'Announcements and inbox' },
+  { id: 'sphere', path: '/sphere', name: 'Sphere', emoji: '🌐', permission: 'sphere.access', description: 'Communities and posts' },
+  { id: 'residence', path: '/residence', name: 'Residence', emoji: '🏠', permission: 'residence.access', description: 'Housing and maintenance' },
+  { id: 'pulse', path: '/pulse', name: 'Pulse', emoji: '🎟️', permission: 'pulse.access', description: 'Events and campus calendar' },
 ];
 
 export function campusHref(platformHref: string, path: string) {

@@ -52,7 +52,7 @@ export const ShellHeader = ({
       <ShellSearchForm
         id="shell-search"
         searchQuery={searchQuery}
-        className="hidden min-w-0 flex-1 md:block"
+        className="hidden min-w-0 flex-1 md:flex"
       />
       <ShellNotifications
         unreadCount={unreadCount}

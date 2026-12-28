@@ -1,6 +1,7 @@
 'use client';
 
 import { Logo } from './Logo';
+import { CampusModuleIcon } from './CampusModuleIcon';
 import { CampusNavIcon } from './CampusNavIcon';
 import { CampusNavLink } from './CampusNavLink';
 import { cn } from '../lib/cn';
@@ -119,7 +120,7 @@ export const CampusSidebar = ({
                 active={isCampusNavActive(currentPath, module.path)}
                 collapsed={railCollapsed}
                 onNavigate={onNavigate}
-                icon={<span aria-hidden="true">{module.emoji}</span>}
+                icon={<CampusModuleIcon name={module.id} />}
               />
             ))}
           </div>

@@ -1,10 +1,13 @@
 import { Logo } from './Logo';
+import { CampusModuleIcon, type CampusModuleId } from './CampusModuleIcon';
 import { CampusNavIcon } from './CampusNavIcon';
+import { CampusNotifications, type CampusNotificationPreview } from './CampusNotifications';
 import { cn } from '../lib/cn';
 
 interface ModuleChromeHeaderProps {
   title: string;
-  emoji: string;
+  emoji?: string;
+  moduleId?: CampusModuleId;
   color: string;
   homeHref: string;
   platformHref: string;
@@ -13,6 +16,9 @@ interface ModuleChromeHeaderProps {
   open: boolean;
   collapsed: boolean;
   homeCurrent: boolean;
+  unreadCount: number;
+  notifications: CampusNotificationPreview[];
+  signedIn: boolean;
   onToggleMenu: () => void;
   onToggleCollapsed: () => void;
   isActive: (href: string) => boolean;
@@ -27,6 +33,7 @@ const navClass = (active: boolean) =>
 export const ModuleChromeHeader = ({
   title,
   emoji,
+  moduleId,
   color,
   homeHref,
   platformHref,
@@ -34,6 +41,9 @@ export const ModuleChromeHeader = ({
   open,
   collapsed,
   homeCurrent,
+  unreadCount,
+  notifications,
+  signedIn,
   onToggleMenu,
   onToggleCollapsed,
   isActive,
@@ -62,7 +72,9 @@ export const ModuleChromeHeader = ({
       </button>
       <a href={homeHref} className="flex min-w-0 shrink-0 items-center gap-3 text-ink">
         <Logo size={32} />
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-bg text-lg">{emoji}</span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-bg text-ink">
+          {moduleId ? <CampusModuleIcon name={moduleId} className="h-5 w-5" /> : emoji}
+        </span>
         <span className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-mut">
             Campuz360
@@ -92,6 +104,7 @@ export const ModuleChromeHeader = ({
           );
         })}
       </nav>
+      <CampusNotifications unreadCount={unreadCount} notifications={notifications} signedIn={signedIn} />
     </div>
     <div className="h-0.5" style={{ background: color }} aria-hidden="true" />
   </header>

@@ -29,17 +29,18 @@ flowchart LR
 | Concern | Location |
 | --- | --- |
 | Global layout, permission nav & footer | [`components/ShellLayout.tsx`](../components/ShellLayout.tsx), [`components/ShellFooter.tsx`](../components/ShellFooter.tsx) |
-| Dashboard tiles & session summary | [`app/page.tsx`](../app/page.tsx) |
+| Campus circuit loader on first paint and route changes | [`app/layout.tsx`](../app/layout.tsx), [`app/loading.tsx`](../app/loading.tsx), shared `CampusLoaderGate` in `@campuz360/ui` |
+| Dashboard desk and metrics | [`app/page.tsx`](../app/page.tsx) |
 | Handbook (Flowdown) | [`app/handbook/*`](../app/handbook), [`lib/handbook.ts`](../lib/handbook.ts) |
 | Cross-module search UI | [`app/search/page.tsx`](../app/search/page.tsx) |
 | Rewrites to remotes | [`next.config.ts`](../next.config.ts) |
-| 404 / PWA manifest / offline page | [`app/not-found.tsx`](../app/not-found.tsx), [`app/manifest.ts`](../app/manifest.ts), [`public/offline.html`](../public/offline.html) |
+| Favicon, 404, PWA manifest, offline page | [`app/favicon.ico`](../app/favicon.ico), [`public/icon.svg`](../public/icon.svg), [`app/not-found.tsx`](../app/not-found.tsx), [`app/manifest.ts`](../app/manifest.ts), [`public/offline.html`](../public/offline.html) |
 
 ## Public routes
 
 | Path | Purpose |
 | --- | --- |
-| `/` | Dashboard — module tiles filtered by permissions when signed in |
+| `/` | Dashboard — role-aware campus desk when signed in; sign-in hero when signed out |
 | `/search?q=` | Search Sphere communities and Pulse events (when permitted) |
 | `/handbook` | Handbook index |
 | `/handbook/[slug]` | Individual handbook doc |
@@ -74,8 +75,9 @@ Shell proxies module prefixes to remote origins (local ports by default):
 - The Shell header keeps search available on mobile, marks the current sidebar item, and shows Sign in or Sign out with the session email.
 - The notifications bell opens a popover with the latest five Connect notifications. Show all opens `/connect/notifications`.
 - On desktop the sidebar can collapse to an icon rail. The choice is remembered in the browser, and the mobile layout still uses a full drawer.
-- The dashboard uses a branded hero, session metrics, and module cards. The Shell footer repeats platform links, permitted modules, and account actions.
-- When logged out, the dashboard may still show module tiles for discovery; real module pages enforce auth.
+- The signed-in dashboard greets the user by profile name, then shows role-aware metrics, a needs-attention list, latest announcements, upcoming events, and personal leave, housing, registration, and community cards. Approvers see the Flow queue; residence staff see open maintenance. Signed-out visitors see the hero. The sidebar repeats platform links and permitted modules. The footer shows brand, campus service tiles for permitted modules, and account actions: Sign in when signed out, Profile and Notifications when signed in.
+- A branded campus-circuit loader covers first paint and in-app or cross-module navigation. Each remote mounts the same shared overlay from its root layout. Directory and inbox keep their own page skeletons.
+- Module pages enforce auth after sign-in.
 
 > [!STEPS] Typical session
 > 1. User opens Shell `/`
@@ -92,7 +94,7 @@ Canonical platform docs live in repo [`docs/`](/handbook). Module self-docs live
 pnpm handbook:sync   # copies platform + module docs into Shell content/
 ```
 
-Browse in-app at `/handbook`. Handbook keeps its own lightweight layout. On small screens the contents list collapses so the article comes first, and the current doc is marked. In-article links to handbook Markdown files such as `architecture.md` open the matching `/handbook/...` page.
+Browse in-app at `/handbook`. Handbook keeps its own lightweight layout and the same campus footer as the rest of Shell. On small screens the contents list collapses so the article comes first, and the current doc is marked. In-article links to handbook Markdown files such as `architecture.md` open the matching `/handbook/...` page.
 
 ## Dependencies
 
@@ -102,6 +104,10 @@ Browse in-app at `/handbook`. Handbook keeps its own lightweight layout. On smal
 | `@campuz360/auth` | Session + permissions |
 | `@campuz360/contracts` | `MODULES` catalog |
 | `@localix-ai/flowdown` | Handbook Markdown rendering |
+
+## Toast feedback
+
+Shell mounts the shared toaster and listens for offline → online connection toasts. Durable notices still live in Connect; Shell does not replay inbox rows as toasts.
 
 ## Must not
 

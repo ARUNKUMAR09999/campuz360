@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { MODULES } from '@campuz360/contracts';
-import { Logo, cn } from '@campuz360/ui';
+import { CampusModuleIcon, Logo, cn } from '@campuz360/ui';
 import { isShellNavActive } from '../lib/shell-nav';
 import { ShellNavIcon } from './ShellNavIcon';
 import { ShellSessionActions } from './ShellSessionActions';
@@ -112,7 +112,7 @@ export const ShellSidebar = ({
                 collapsed={railCollapsed}
                 onNavigate={onNavigate}
                 external
-                icon={<span aria-hidden="true">{module.emoji}</span>}
+                icon={<CampusModuleIcon name={module.id} />}
               />
             ))}
           </div>

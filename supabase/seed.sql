@@ -675,16 +675,16 @@ insert into public.pulse_events (
 select p.id, ev.title, ev.description, ev.location, ev.starts_at::timestamptz, ev.ends_at::timestamptz, ev.capacity
 from (
   values
-    ('demo06@campuz360.test', 'Demo event 01: AI Symposium', 'Campus AI talks and demos.', 'Auditorium A', '2026-12-30 10:00:00+01', '2026-12-30 16:00:00+01', 40),
-    ('demo06@campuz360.test', 'Demo event 02: Robotics Expo', 'Student robot showcase.', 'Engineering Lab', '2027-01-06 13:00:00+01', '2027-01-06 17:00:00+01', 30),
-    ('demo06@campuz360.test', 'Demo event 03: Jazz Night', 'Evening concert in the courtyard.', 'Courtyard', '2027-01-09 19:00:00+01', '2027-01-09 21:00:00+01', 80),
-    ('demo06@campuz360.test', 'Demo event 04: Career Fair', 'Employer booths and CV reviews.', 'Sports Hall', '2027-01-13 09:00:00+01', '2027-01-13 15:00:00+01', 120),
-    ('demo06@campuz360.test', 'Demo event 05: Design Critique', 'Portfolio reviews with faculty.', 'Design Studio', '2027-01-16 14:00:00+01', '2027-01-16 17:00:00+01', 20),
-    ('demo06@campuz360.test', 'Demo event 06: Hiking Meetup', 'Day hike briefing and departure.', 'North Gate', '2027-01-18 08:00:00+01', '2027-01-18 16:00:00+01', 25),
-    ('demo06@campuz360.test', 'Demo event 07: Chess Open', 'Campus chess tournament.', 'Library Hall', '2027-01-21 18:00:00+01', '2027-01-21 21:00:00+01', 16),
-    ('demo06@campuz360.test', 'Demo event 08: Volunteer Day', 'Community service briefing.', 'Student Center', '2027-01-24 10:00:00+01', '2027-01-24 14:00:00+01', 50),
-    ('demo06@campuz360.test', 'Demo event 09: Film Screening', 'Short film night.', 'Cinema Room', '2027-01-27 19:30:00+01', '2027-01-27 22:00:00+01', 8),
-    ('demo06@campuz360.test', 'Demo event 10: Research Mixer', 'Lab introductions for new students.', 'Science Atrium', '2027-02-02 16:00:00+01', '2027-02-02 18:00:00+01', 35)
+    ('demo06@campuz360.test', 'Demo event 01: AI Symposium', 'Campus AI talks and demos.', 'Auditorium A', '2026-12-30 10:00:00+05:30', '2026-12-30 16:00:00+05:30', 40),
+    ('demo06@campuz360.test', 'Demo event 02: Robotics Expo', 'Student robot showcase.', 'Engineering Lab', '2027-01-06 13:00:00+05:30', '2027-01-06 17:00:00+05:30', 30),
+    ('demo06@campuz360.test', 'Demo event 03: Jazz Night', 'Evening concert in the courtyard.', 'Courtyard', '2027-01-09 19:00:00+05:30', '2027-01-09 21:00:00+05:30', 80),
+    ('demo06@campuz360.test', 'Demo event 04: Career Fair', 'Employer booths and CV reviews.', 'Sports Hall', '2027-01-13 09:00:00+05:30', '2027-01-13 15:00:00+05:30', 120),
+    ('demo06@campuz360.test', 'Demo event 05: Design Critique', 'Portfolio reviews with faculty.', 'Design Studio', '2027-01-16 14:00:00+05:30', '2027-01-16 17:00:00+05:30', 20),
+    ('demo06@campuz360.test', 'Demo event 06: Hiking Meetup', 'Day hike briefing and departure.', 'North Gate', '2027-01-18 08:00:00+05:30', '2027-01-18 16:00:00+05:30', 25),
+    ('demo06@campuz360.test', 'Demo event 07: Chess Open', 'Campus chess tournament.', 'Library Hall', '2027-01-21 18:00:00+05:30', '2027-01-21 21:00:00+05:30', 16),
+    ('demo06@campuz360.test', 'Demo event 08: Volunteer Day', 'Community service briefing.', 'Student Center', '2027-01-24 10:00:00+05:30', '2027-01-24 14:00:00+05:30', 50),
+    ('demo06@campuz360.test', 'Demo event 09: Film Screening', 'Short film night.', 'Cinema Room', '2027-01-27 19:30:00+05:30', '2027-01-27 22:00:00+05:30', 8),
+    ('demo06@campuz360.test', 'Demo event 10: Research Mixer', 'Lab introductions for new students.', 'Science Atrium', '2027-02-02 16:00:00+05:30', '2027-02-02 18:00:00+05:30', 35)
 ) as ev(email, title, description, location, starts_at, ends_at, capacity)
 join auth.users u on u.email = ev.email
 join public.profiles p on p.id = u.id

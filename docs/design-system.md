@@ -38,6 +38,7 @@ Import from `@campuz360/ui`:
 - `Button` — `primary` | `ghost` | `outline` | `danger`
 - `Card` — optional `accent` (prefer `#00b3ee` or module color from `@campuz360/contracts`)
 - `Badge`, `Input`, `Label`, `EmptyState`, `Logo`, `ModuleChrome`
+- Toast — gooey-toast action feedback through `CampusToaster`, `CampusToastForm`, and `CampusFlashToasts`. Mount `CampusToaster` in every app layout. Toasts are short-lived save/error/warning messages. Connect inbox and the Shell bell stay the durable notification surfaces. Keep sounds off. Do not toast raw database errors.
 
 ## Layout patterns
 

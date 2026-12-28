@@ -1,20 +1,28 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CampusFooter } from './CampusFooter';
 import { CampusSidebar } from './CampusSidebar';
 import { ModuleChromeHeader } from './ModuleChromeHeader';
 import { cn } from '../lib/cn';
 import { useCampusSidebarCollapsed } from '../lib/useCampusSidebarCollapsed';
+import type { CampusModuleId } from './CampusModuleIcon';
+import type { CampusNotificationPreview } from './CampusNotifications';
 
 export interface ModuleChromeProps {
   title: string;
-  emoji: string;
+  emoji?: string;
+  moduleId?: CampusModuleId;
   color: string;
   homeHref?: string;
   platformHref?: string;
   nav?: { href: string; label: string }[];
   currentPath?: string;
   permissions?: string[];
+  email?: string | null;
+  unreadCount?: number;
+  notifications?: CampusNotificationPreview[];
+  signedIn?: boolean;
   children: React.ReactNode;
   className?: string;
 }
@@ -47,12 +55,17 @@ function isCurrentHref(currentPath: string | undefined, href: string, candidates
 export const ModuleChrome = ({
   title,
   emoji,
+  moduleId,
   color,
   homeHref = '/',
   platformHref = defaultPlatformHref(),
   nav = [],
   currentPath,
   permissions = [],
+  email = null,
+  unreadCount = 0,
+  notifications = [],
+  signedIn,
   children,
   className,
 }: ModuleChromeProps) => {
@@ -105,6 +118,7 @@ export const ModuleChrome = ({
           <ModuleChromeHeader
             title={title}
             emoji={emoji}
+            moduleId={moduleId}
             color={color}
             homeHref={homeHref}
             platformHref={platformHref}
@@ -113,11 +127,20 @@ export const ModuleChrome = ({
             open={open}
             collapsed={collapsed}
             homeCurrent={homeCurrent}
+            unreadCount={unreadCount}
+            notifications={notifications}
+            signedIn={signedIn ?? (Boolean(email) || permissions.length > 0)}
             onToggleMenu={() => setOpen((value) => !value)}
             onToggleCollapsed={toggleCollapsed}
             isActive={(href) => isCurrentHref(currentPath, href, candidates)}
           />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-6">{children}</main>
+          <CampusFooter
+            platformHref={platformHref}
+            permissions={permissions}
+            email={email}
+            signedIn={Boolean(email) || permissions.length > 0}
+          />
         </div>
       </div>
       {open ? (
