@@ -13,6 +13,14 @@ export default async function SphereHome({ searchParams }: { searchParams: Promi
   let query = supabase.from('sphere_communities').select('*, sphere_memberships(count)').order('created_at', { ascending: false });
   if (q) query = query.ilike('name', `%${q}%`);
   const { data: communities } = await query;
+  const { data: memberships, error: membershipsError } = await supabase
+    .from('sphere_memberships')
+    .select('community_id, status')
+    .eq('user_id', user.id);
+  if (membershipsError) throw new Error('Could not load your community memberships.');
+  const membershipStatusByCommunity = new Map(
+    (memberships ?? []).map(({ community_id, status }) => [community_id, status]),
+  );
 
   return (
     <ModuleChrome title="Sphere" emoji="🌐" color="#0ea5a4" homeHref="/sphere">
@@ -27,24 +35,34 @@ export default async function SphereHome({ searchParams }: { searchParams: Promi
         </form>
       </Card>
       <div className="grid gap-3 md:grid-cols-2">
-        {(communities ?? []).map((c: any) => (
-          <Card key={c.id}>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold">{c.name}</h2>
-              <Badge>Members: {c.sphere_memberships?.[0]?.count ?? 0}</Badge>
-            </div>
-            <p className="text-sm text-mut">{c.description}</p>
-            {c.is_private ? <Badge tone="warn">Private</Badge> : <Badge tone="success">Public</Badge>}
-            <div className="mt-3 flex gap-2">
-              <Button asChild size="sm"><Link href={`/sphere/communities/${c.id}`}>Open</Link></Button>
-              <form action={joinCommunityAction}>
-                <input type="hidden" name="communityId" value={c.id} />
-                <input type="hidden" name="isPrivate" value={String(c.is_private)} />
-                <Button type="submit" size="sm" variant="outline">{c.is_private ? 'Request to join' : 'Join'}</Button>
-              </form>
-            </div>
-          </Card>
-        ))}
+        {(communities ?? []).map((c: any) => {
+          const membershipStatus = membershipStatusByCommunity.get(c.id);
+          return (
+            <Card key={c.id}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-bold">{c.name}</h2>
+                <Badge>Members: {c.sphere_memberships?.[0]?.count ?? 0}</Badge>
+              </div>
+              <p className="text-sm text-mut">{c.description}</p>
+              {c.is_private ? <Badge tone="warn">Private</Badge> : <Badge tone="success">Public</Badge>}
+              <div className="mt-3 flex gap-2">
+                <Button asChild size="sm"><Link href={`/sphere/communities/${c.id}`}>Open</Link></Button>
+                {membershipStatus === 'pending' ? (
+                  <Badge tone="warn">Request pending</Badge>
+                ) : membershipStatus === 'active' ? (
+                  <Badge tone="success">Joined</Badge>
+                ) : membershipStatus === 'rejected' ? (
+                  <Badge tone="warn">Request declined</Badge>
+                ) : (
+                  <form action={joinCommunityAction}>
+                    <input type="hidden" name="communityId" value={c.id} />
+                    <Button type="submit" size="sm" variant="outline">{c.is_private ? 'Request to join' : 'Join'}</Button>
+                  </form>
+                )}
+              </div>
+            </Card>
+          );
+        })}
       </div>
     </ModuleChrome>
   );

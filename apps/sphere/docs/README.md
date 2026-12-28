@@ -50,12 +50,15 @@ Shell global search queries `sphere_communities` when the user has `sphere.acces
 >
 > - Discover communities
 > - Join public or request private
-> - Post and comment inside a community
+> - See pending requests instead of a repeat join action
+> - Active members can post and comment inside a community
+> - Private posts and comments are visible only to active members
 >
 > #### Moderators
 >
 > - Approve private join requests
-> - Remove content / act on reports
+> - Remove posts as their author or an authorized moderator
+> - Review join requests only with community moderator status or Sphere moderation permissions
 > - Prefer notifying users via Connect when actions matter
 
 Wrap pages with `ModuleChrome` (accent `#0ea5a4`). Unauthenticated users redirect to Nexus login.
