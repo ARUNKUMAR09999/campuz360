@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { createClient, getUserPermissions, requireActiveUser } from '@campuz360/auth/server';
+import { createClient, getUser, getUserPermissions } from '@campuz360/auth/server';
+import { shellUrl, NEXUS_LOGIN_PATH } from '@campuz360/auth';
 import {
   Badge,
   Button,
@@ -58,7 +59,8 @@ export default async function SphereHome({
     dir?: string;
   }>;
 }) {
-  const user = await requireActiveUser();
+  const user = await getUser();
+  if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
   const params = await searchParams;
   const q = params.q?.trim();
   const { page, pageSize } = parseListQuery(params);
@@ -217,7 +219,14 @@ export default async function SphereHome({
               >
                 <input id="community-private" type="checkbox" name="isPrivate" /> Private community
               </label>
-              <DialogFormFooter primary={<Button type="submit">Create community</Button>} />
+              <DialogFormFooter
+                className="flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between"
+                primary={
+                  <Button type="submit" className="w-full sm:w-auto">
+                    Create community
+                  </Button>
+                }
+              />
             </CampusToastForm>
           </FormDrawer>
         }

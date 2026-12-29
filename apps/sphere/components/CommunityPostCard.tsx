@@ -98,7 +98,7 @@ export const CommunityPostCard = ({
       {canComment ? (
         <CampusToastForm
           action={commentAction}
-          className="flex gap-2"
+          className="flex flex-col gap-2 sm:flex-row sm:items-center"
           loading="Posting comment..."
           success={{ title: 'Comment posted' }}
           error={{ title: 'Could not add comment', description: 'Please try again in a moment.' }}
@@ -111,7 +111,12 @@ export const CommunityPostCard = ({
             placeholder="Add a comment"
             required
           />
-          <Button type="submit" size="sm" aria-label={`Comment on ${post.title}`}>
+          <Button
+            type="submit"
+            size="sm"
+            className="w-full sm:w-auto"
+            aria-label={`Comment on ${post.title}`}
+          >
             Comment
           </Button>
         </CampusToastForm>
