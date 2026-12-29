@@ -48,6 +48,7 @@ Mentors and students use **their own** Supabase and hosting accounts (for exampl
 - Copy [`.env.example`](./.env.example) → `.env.local`
 - Deploy each app with root directory `apps/<name>` and set Shell rewrite URLs to the remote deployments
 - Apply SQL from `supabase/migrations/` to your Supabase project (`supabase db push` or SQL editor)
+- Load demo data with `pnpm db:seed` after linking your own Supabase project
 
 ## Local setup
 
@@ -73,6 +74,36 @@ supabase db reset
 | `pnpm typecheck` | TypeScript across workspace |
 | `pnpm test` | Unit tests |
 | `pnpm lint` | Lint apps |
+| `pnpm db:seed` | Load `supabase/seed.sql` into the linked hosted project; skip existing demo rows |
+| `pnpm db:seed -- --local` | Load `supabase/seed.sql` into local Docker Supabase; skip existing demo rows |
+
+## Smoke E2E tests (Playwright)
+
+The smoke suite lives in [`e2e/smoke.spec.ts`](./e2e/smoke.spec.ts) and covers:
+
+- `/` renders the Campuz360 hero
+- Signed-out `/nexus` redirects to `/nexus/login` via the Shell rewrite
+- `/handbook` renders the documentation index
+
+Start the apps locally first so Shell can rewrite `/nexus/*` to Nexus:
+
+```bash
+pnpm dev
+# Windows PowerShell note (if pnpm dev matches 0 packages due to single quotes):
+# pnpm exec turbo run dev --filter=./apps/*
+# (or Shell + Nexus only: pnpm exec turbo run dev --filter=@campuz360/shell --filter=@campuz360/nexus)
+```
+
+In a second terminal:
+
+```bash
+pnpm exec playwright install chromium   # first time only
+pnpm exec playwright test
+```
+
+- `baseURL` comes from `PLAYWRIGHT_BASE_URL` and defaults to `http://localhost:3000` (see [`playwright.config.ts`](./playwright.config.ts)).
+- Tests run in a signed-out browser context with no credentials and do not target production by default.
+- CI integration is intentionally out of scope for the local smoke suite and tracked separately.
 
 ## Ownership (public GitHub)
 
@@ -83,9 +114,6 @@ supabase db reset
 
 ## Promote a platform admin
 
-After signup, in your Supabase SQL editor:
-
-```sql
-insert into public.user_roles (user_id, role_id)
-select '<USER_UUID>', id from public.roles where key = 'platform_admin';
-```
+This is a privileged, operator-only procedure. After signup, platform operators
+must follow the [Nexus first-platform-admin runbook](./apps/nexus/docs/first-platform-admin-runbook.md).
+The application and browser never need a `service_role` key.

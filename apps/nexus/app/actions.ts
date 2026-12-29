@@ -2,37 +2,56 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { profileUpdateSchema, signInSchema } from '@campuz360/contracts';
-import { createClient, getUser } from '@campuz360/auth/server';
+import { z } from 'zod';
+import { profileUpdateSchema } from '@campuz360/contracts';
+import { shellUrl } from '@campuz360/auth';
+import { createClient } from '@campuz360/auth/server';
+import { campusFail, campusNowIso, campusOk } from '@campuz360/ui';
+import { getActiveAdminForAction, getActiveUserForAction, isUserActive } from '../lib/access';
+import {
+  buildLoginFeedbackUrl,
+  mapAuthErrorCode,
+  validateCredentials,
+  validateResetEmail,
+} from '../lib/auth-feedback';
 
-export async function signInAction(formData: FormData) {
-  const parsed = signInSchema.safeParse({
-    email: formData.get('email'),
-    password: formData.get('password'),
-  });
-  if (!parsed.success) return;
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return;
+export async function signInAction(formData: FormData): Promise<void> {
+  const check = validateCredentials(formData.get('email'), formData.get('password'));
+  if (!check.ok) redirect(buildLoginFeedbackUrl({ flow: 'signin', error: 'invalid_input', fields: check.fields }));
+  let authError: unknown = null;
+  let signedInUserId: string | null = null;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithPassword(check.data);
+    authError = error;
+    signedInUserId = data.user?.id ?? null;
+  } catch (err) {
+    authError = err;
+  }
+  if (authError) redirect(buildLoginFeedbackUrl({ flow: 'signin', error: mapAuthErrorCode('signin', authError) }));
+  if (signedInUserId && !(await isUserActive(signedInUserId))) {
+    redirect('/suspended');
+  }
   redirect('/');
 }
 
-export async function signUpAction(formData: FormData) {
-  const parsed = signInSchema.safeParse({
-    email: formData.get('email'),
-    password: formData.get('password'),
-  });
-  if (!parsed.success) return;
-
+export async function signUpAction(formData: FormData): Promise<void> {
+  const check = validateCredentials(formData.get('email'), formData.get('password'));
+  if (!check.ok) redirect(buildLoginFeedbackUrl({ flow: 'signup', error: 'invalid_input', fields: check.fields }));
   const displayName = String(formData.get('displayName') ?? '').trim();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: { data: { display_name: displayName || undefined } },
-  });
-  if (error) return;
+  let authError: unknown = null;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signUp({
+      email: check.data.email,
+      password: check.data.password,
+      options: { data: { display_name: displayName || undefined } },
+    });
+    authError = error;
+  } catch (err) {
+    authError = err;
+  }
+  if (authError) redirect(buildLoginFeedbackUrl({ flow: 'signup', error: mapAuthErrorCode('signup', authError) }));
   redirect('/');
 }
 
@@ -42,23 +61,31 @@ export async function signOutAction() {
   redirect('/login');
 }
 
-export async function resetPasswordAction(formData: FormData) {
-  const email = String(formData.get('email') ?? '');
-  const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/nexus/login`,
-  });
-  return;
+export async function resetPasswordAction(formData: FormData): Promise<void> {
+  const check = validateResetEmail(formData.get('email'));
+  if (!check.ok) redirect(buildLoginFeedbackUrl({ flow: 'reset', error: 'invalid_input', fields: check.fields }));
+  let authError: unknown = null;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(check.email, {
+      redirectTo: shellUrl('/nexus/reset'),
+    });
+    authError = error;
+  } catch (err) {
+    authError = err;
+  }
+  if (authError) redirect(buildLoginFeedbackUrl({ flow: 'reset', error: mapAuthErrorCode('reset', authError) }));
+  redirect(buildLoginFeedbackUrl({ flow: 'reset', status: 'reset_sent' }));
 }
 
 export async function updateProfileAction(formData: FormData) {
-  const user = await getUser();
-  if (!user) return;
+  const user = await getActiveUserForAction();
+  if (!user) return campusFail('Sign in required');
   const parsed = profileUpdateSchema.safeParse({
     displayName: formData.get('displayName'),
     phone: formData.get('phone') || undefined,
   });
-  if (!parsed.success) return;
+  if (!parsed.success) return campusFail('Could not save profile', 'Check the display name and phone.');
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -66,23 +93,18 @@ export async function updateProfileAction(formData: FormData) {
     .update({
       display_name: parsed.data.displayName,
       phone: parsed.data.phone ?? null,
-      updated_at: new Date().toISOString(),
+      updated_at: campusNowIso(),
     })
     .eq('id', user.id);
-  if (error) return;
+  if (error) return campusFail('Could not save profile', 'Please try again in a moment.');
   revalidatePath('/nexus/profile');
-  return;
+  return campusOk('Profile saved', { description: 'Your campus identity details are updated.' });
 }
 
 export async function assignRoleAction(formData: FormData) {
-  const user = await getUser();
-  if (!user) return;
-  const supabase = await createClient();
-  const { data: allowed } = await supabase.rpc('has_permission', {
-    p_user_id: user.id,
-    p_permission: 'nexus.admin',
-  });
-  if (!allowed) return;
+  const admin = await getActiveAdminForAction();
+  if (!admin) return campusFail('Not allowed', 'Only active Nexus admins can grant roles.');
+  const { user, supabase } = admin;
 
   const targetId = String(formData.get('userId'));
   const roleId = String(formData.get('roleId'));
@@ -93,7 +115,7 @@ export async function assignRoleAction(formData: FormData) {
     role_id: roleId,
     module_scope: moduleScope,
   });
-  if (error) return;
+  if (error) return campusFail('Could not grant role', 'Please try again in a moment.');
 
   await supabase.from('audit_events').insert({
     actor_id: user.id,
@@ -103,27 +125,39 @@ export async function assignRoleAction(formData: FormData) {
   });
   revalidatePath('/nexus/directory');
   revalidatePath('/nexus/admin/roles');
-  return;
+  return campusOk('Role granted', { description: 'The directory and role list are updated.' });
 }
 
+const suspendUserSchema = z.object({ userId: z.string().uuid() });
+
 export async function suspendUserAction(formData: FormData) {
-  const user = await getUser();
-  if (!user) return;
-  const supabase = await createClient();
-  const { data: allowed } = await supabase.rpc('has_permission', {
-    p_user_id: user.id,
-    p_permission: 'nexus.admin',
-  });
-  if (!allowed) return;
-  const targetId = String(formData.get('userId'));
-  const { error } = await supabase.from('profiles').update({ is_active: false }).eq('id', targetId);
-  if (error) return;
-  await supabase.from('audit_events').insert({
+  const admin = await getActiveAdminForAction();
+  if (!admin) return campusFail('Not allowed', 'Only active Nexus admins can suspend accounts.');
+  const { user, supabase } = admin;
+  const parsed = suspendUserSchema.safeParse({ userId: formData.get('userId') });
+  if (!parsed.success || parsed.data.userId === user.id) {
+    return campusFail('Could not suspend account');
+  }
+  const targetId = parsed.data.userId;
+
+  const { error: updateError } = await supabase
+    .from('profiles')
+    .update({ is_active: false })
+    .eq('id', targetId);
+  if (updateError) return campusFail('Could not suspend account');
+
+  const { error: auditError } = await supabase.from('audit_events').insert({
     actor_id: user.id,
     target_id: targetId,
     action: 'user.suspend',
     meta: {},
   });
-  revalidatePath('/nexus/directory');
-  return;
+  revalidatePath('/directory');
+  if (auditError) {
+    return campusOk('Account suspended', {
+      tone: 'warning',
+      description: 'The account is suspended, but the audit entry could not be recorded.',
+    });
+  }
+  return campusOk('Account suspended', { tone: 'warning', description: 'The person can no longer sign in.' });
 }

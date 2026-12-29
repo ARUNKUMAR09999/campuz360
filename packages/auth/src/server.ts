@@ -1,7 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import type { Permission } from '@campuz360/contracts';
 import { getSupabaseEnv, hasSupabaseEnv } from './env';
+import { NEXUS_LOGIN_PATH, NEXUS_SUSPENDED_PATH, shellUrl } from './urls';
 
 export { hasSupabaseEnv };
 
@@ -11,7 +14,7 @@ interface CookieToSet {
   options?: Record<string, unknown>;
 }
 
-export async function createClient() {
+export const createClient = cache(async () => {
   const cookieStore = await cookies();
   const { url, anonKey } = getSupabaseEnv();
 
@@ -31,23 +34,50 @@ export async function createClient() {
       },
     },
   });
-}
+});
 
-export async function getUser() {
+export const getUser = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error) return null;
   return data.user;
-}
+});
 
-export async function getUserPermissions(userId: string): Promise<Permission[]> {
+export const getUserPermissions = cache(async (userId: string): Promise<Permission[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('get_user_permissions', { p_user_id: userId });
   if (error || !data) return [];
   return data as Permission[];
-}
+});
 
 export async function userHasPermission(userId: string, permission: Permission) {
   const permissions = await getUserPermissions(userId);
   return permissions.includes(permission);
+}
+
+export async function isUserActive(userId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('is_active')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error || !data) return false;
+  return data.is_active === true;
+}
+
+export async function requireActiveUser() {
+  const user = await getUser();
+  if (!user) redirect(shellUrl(NEXUS_LOGIN_PATH));
+  const isActive = await isUserActive(user.id);
+  if (!isActive) redirect(shellUrl(NEXUS_SUSPENDED_PATH));
+  return user;
+}
+
+export async function getActiveUser() {
+  const user = await getUser();
+  if (!user) return null;
+  const isActive = await isUserActive(user.id);
+  if (!isActive) return null;
+  return user;
 }
