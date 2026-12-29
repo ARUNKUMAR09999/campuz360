@@ -123,6 +123,22 @@ create policy "posts_insert"
     )
   );
 
+drop policy if exists "posts_update_author_or_mods" on public.sphere_posts;
+create policy "posts_update_author_or_mods"
+  on public.sphere_posts for update to authenticated
+  using (
+    author_id = auth.uid()
+    or public.has_permission(auth.uid(), 'sphere.moderate')
+    or public.has_permission(auth.uid(), 'sphere.admin')
+    or public.sphere_is_active_moderator(sphere_posts.community_id)
+  )
+  with check (
+    author_id = auth.uid()
+    or public.has_permission(auth.uid(), 'sphere.moderate')
+    or public.has_permission(auth.uid(), 'sphere.admin')
+    or public.sphere_is_active_moderator(sphere_posts.community_id)
+  );
+
 drop policy if exists "posts_delete_mods" on public.sphere_posts;
 create policy "posts_delete_mods"
   on public.sphere_posts for delete to authenticated
