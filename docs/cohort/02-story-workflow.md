@@ -7,6 +7,21 @@ This guide covers the full loop: pick a story, branch, build it with AI, open a 
 - Backlog with full story specs: <https://senthilkumar979.github.io/campuz360-plan/backlog.html>
 - Which stories can start now and which must wait: [03 · Story dependencies](./03-story-dependencies.md)
 
+## The workflow at a glance
+
+A **user story** is one small piece of work that improves the product for a user. Its acceptance criteria describe what must be true for the work to be considered done. For example, **NEX-01** asks Nexus to show safe, visible messages when sign-in, sign-up, or password reset fails.
+
+Here is what you do with one story:
+
+1. **Choose one that is ready.** Check [03 · Story dependencies](./03-story-dependencies.md), then read the story and its acceptance criteria in the backlog.
+2. **Claim it and make a branch.** Tell the mentor, then branch from the latest `main`. For NEX-01, the branch is `nexus/nex-01-auth-errors`.
+3. **Ask the AI to plan before coding.** Paste the story prompt and scope header from Step 3. Check its plan and file list; only approve them if they stay within the story's allowed scope.
+4. **Build and verify the story.** Implement the acceptance criteria, run the checks, and try the relevant success and failure cases yourself.
+5. **Review and share your changes.** Check the diff, commit only the allowed files, push your branch, and open a PR against `main`. Explain how you tested each acceptance criterion.
+6. **Address review feedback on the same branch.** Make the requested fixes, test again, and push. The mentor merges the PR after approval and green CI.
+
+The sections below explain each step in detail. If a story is marked **🟡** or **🔴**, follow its dependency notes before coding; do not skip ahead just because you have chosen it.
+
 ---
 
 ## Turborepo and pnpm in 2 minutes
