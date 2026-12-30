@@ -54,6 +54,9 @@ vi.mock('@campuz360/auth/server', () => ({
     from: () => ({ update: updateMock }),
   }),
 }));
+vi.mock('@campuz360/ui', () => ({
+  campusNowIso: () => '2026-01-01T00:00:00+05:30',
+}));
 
 import { uploadAvatarAction } from '../app/profile/actions';
 
