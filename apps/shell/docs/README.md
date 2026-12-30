@@ -132,4 +132,5 @@ Platform contract for future native clients (documentation only — no mobile ap
 - [Architecture](/handbook/architecture)
 - [MFE boundaries](/handbook/boundaries)
 - [Feature backlog map](/handbook/backlog)
+- [Incremental data update and pagination contract](./incremental-pagination-contract.md)
 - Sibling modules: [Nexus](/handbook/module-nexus), [Flow](/handbook/module-flow), [Connect](/handbook/module-connect)
