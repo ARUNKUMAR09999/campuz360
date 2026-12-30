@@ -10,6 +10,7 @@ import {
   readFlowAttachment,
 } from '../attachment';
 import { isLeaveType } from '../leave-types';
+import { notifyFlowApprovers } from '../notify-approvers';
 import { getFlowActiveUser } from './active-user';
 import { revalidateFlowPaths } from './shared';
 
@@ -146,6 +147,7 @@ export async function submitLeave(formData: FormData): Promise<void> {
       message: notificationError.message,
     });
   }
+  await notifyFlowApprovers(supabase, user.id);
 
   revalidateFlowPaths();
   redirect('/?leaveSuccess=1');
