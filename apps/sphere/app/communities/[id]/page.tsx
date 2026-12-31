@@ -11,14 +11,14 @@ import {
   listTotalPages,
   parseListQuery,
 } from '@campuz360/ui';
-import { MembershipStatusBadge } from '../../../components/CommunityActions';
-import { CommunityFeed } from '../../../components/CommunityFeed';
-import type { CommunityPost } from '../../../components/CommunityPostCard';
-import { JoinRequestsPanel, type PendingMembership } from '../../../components/JoinRequestsPanel';
-import { NewPostDrawer } from '../../../components/NewPostDrawer';
-import { hasModeratorAccess } from '../../../lib/action-guards';
-import { loadCampusInboxPreview } from '../../../lib/inbox-preview';
-import { SPHERE_NAV } from '../../../lib/nav';
+import { MembershipStatusBadge } from '@/components/CommunityActions';
+import { CommunityFeed } from '@/components/CommunityFeed';
+import type { CommunityPost } from '@/components/CommunityPostCard';
+import { JoinRequestsPanel, type PendingMembership } from '@/components/JoinRequestsPanel';
+import { NewPostDrawer } from '@/components/NewPostDrawer';
+import { hasModeratorAccess } from '@/lib/action-guards';
+import { loadCampusInboxPreview } from '@/lib/inbox-preview';
+import { SPHERE_NAV } from '@/lib/nav';
 
 export default async function CommunityPage({
   params,
