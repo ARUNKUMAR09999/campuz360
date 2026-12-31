@@ -200,3 +200,8 @@ create policy "comments_delete_mods"
         and public.sphere_is_active_moderator(p.community_id)
     )
   );
+
+grant select on table public.sphere_comments to authenticated;
+grant insert (post_id, author_id, body) on table public.sphere_comments to authenticated;
+grant delete on table public.sphere_posts to authenticated;
+grant insert (post_id, reporter_id, reason) on table public.sphere_reports to authenticated;
